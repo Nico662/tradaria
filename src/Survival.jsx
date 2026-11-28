@@ -120,7 +120,7 @@ export default function Survival({ onBack }) {
       }).then(r => r.json()).then(data => {
         if (data.error) { setPhase('choose'); setRevealing(false); return; }
         const { future, win, direction, pctMove, pts, score: svrScore, streak: svrStreak, lives: svrLives, completed } = data;
-        const neutral  = choice === 'skip';
+        const neutral  = choice === 'skip' && direction === 'flat';
         const newLives = svrLives ?? lives;
 
         setStreak(svrStreak);
@@ -181,7 +181,7 @@ export default function Survival({ onBack }) {
     const win     = (choice === 'long'  && direction === 'up')
                  || (choice === 'short' && direction === 'down')
                  || (choice === 'skip'  && direction === 'flat');
-    const neutral = choice === 'skip';
+    const neutral = choice === 'skip' && direction === 'flat';
 
     let pts      = 0;
     let newLives = lives;

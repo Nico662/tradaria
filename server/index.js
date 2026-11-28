@@ -22,6 +22,7 @@ const season1Cfg  = require('./config/season1');
 const VALID_HISTORICAL_EVENT_IDS = require('./config/historicalEvents');
 const { fetchKrakenCandles } = require('./providers/kraken');
 const { fetchYahooCandles }  = require('./providers/yahoo');
+const { evaluateRound }      = require('./utils/roundEval');
 
 const apnsClient = new ApnsClient({
   team: 'KA99F6SRW4',
@@ -1701,38 +1702,8 @@ app.post('/game/round/submit', async (req, res) => {
     const pending = typeof pendingRaw === 'string' ? JSON.parse(pendingRaw) : pendingRaw;
 
     const { visible, future, assetName, interval, roundNum } = pending;
-    const lastClose  = visible[visible.length - 1].close;
-    const lastFuture = future[future.length - 1].close;
-    const pctMove    = (lastFuture - lastClose) / lastClose * 100;
-    const direction  = pctMove > 0.1 ? 'up' : pctMove < -0.1 ? 'down' : 'flat';
-    const neutral    = choice === 'skip';
-    const win = (choice === 'long'  && direction === 'up')
-             || (choice === 'short' && direction === 'down')
-             || (choice === 'skip'  && direction === 'flat');
 
-    // Point calculation mirrors the client: Classic has -50 penalty, Survival does not.
-    const curStreak = session.streak || 0;
-    let pts;
-    if (win && !neutral)       pts = 100 + curStreak * 10;
-    else if (win && neutral)   pts = 50;
-    else if (!neutral)         pts = session.mode === 'guess' ? -50 : 0; // Classic penalty
-    else                       pts = 0; // wrong skip
-
-    const newScore     = Math.max(0, (session.score || 0) + pts);
-    const newStreak    = win ? curStreak + 1 : 0;
-    const newMaxStreak = Math.max(session.maxStreak || 0, newStreak);
-    const newCorrect   = (session.correct || 0) + (win && !neutral ? 1 : 0);
-    const newWrong     = (session.wrong   || 0) + (!win && !neutral ? 1 : 0);
-    const newRounds    = (session.roundsPlayed || 0) + 1;
-
-    let newLives = session.lives ?? null;
-    if (session.mode === 'survival') {
-      if (!win && !neutral)                                        newLives = (newLives || 1) - 1;
-      else if (win && !neutral && newLives < (session.maxLives || 3)) newLives = Math.min(newLives + 1, session.maxLives || 3);
-    }
-
-    const completed = (session.mode === 'guess' && newRounds >= 25)
-                   || (session.mode === 'survival' && (newLives ?? 1) <= 0);
+    const { direction, win, pts, pctMove, newScore, newStreak, newMaxStreak, newCorrect, newWrong, newRounds, newLives, completed } = evaluateRound(session, choice, visible, future);
 
     const updatedSession = {
       ...session,
