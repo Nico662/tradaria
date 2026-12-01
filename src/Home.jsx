@@ -422,28 +422,6 @@ export default function Home({ onSelect }) {
             </button>
           )}
 
-          {/* Trader Pass — activo */}
-          <button
-            onClick={() => onSelect('battle_pass')}
-            style={{ width: '100%', background: 'var(--bg-surface)', border: '1px solid rgba(0,192,135,0.2)', borderRadius: 'var(--radius-lg)', padding: '18px 16px', display: 'flex', alignItems: 'center', gap: '14px', cursor: 'pointer', textAlign: 'left', animation: 'fadeInUp 0.4s cubic-bezier(0.4,0,0.2,1) 0.03s both' }}
-            onMouseDown={e => e.currentTarget.style.transform = 'scale(0.98)'}
-            onMouseUp={e => e.currentTarget.style.transform = 'scale(1)'}
-            onTouchStart={e => e.currentTarget.style.transform = 'scale(0.98)'}
-            onTouchEnd={e => e.currentTarget.style.transform = 'scale(1)'}
-          >
-            <div style={{ width: '44px', height: '44px', borderRadius: 'var(--radius-md)', background: 'rgba(0,192,135,0.08)', border: '1px solid rgba(0,192,135,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, position: 'relative' }}>
-              <Ticket size={22} strokeWidth={2} aria-hidden style={{ stroke: '#00c087' }} />
-              {hasClaimableRewards && (
-                <div style={{ position: 'absolute', top: -3, right: -3, width: 10, height: 10, borderRadius: '50%', background: '#e05585', boxShadow: '0 0 0 2px var(--bg-surface), 0 0 0 3.5px #e05585', pointerEvents: 'none' }} />
-              )}
-            </div>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontFamily: 'var(--font-body)', fontWeight: 900, fontSize: '15px', color: '#ffffff', marginBottom: '3px' }}>{t.home.traderPass}</div>
-              <div style={{ fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 600, color: '#00c087' }}>{t.home.traderPassSub}</div>
-            </div>
-            <StatusText color="var(--green)">{t.academy?.newBadgeLabel ?? 'NEW'}</StatusText>
-          </button>
-
           {/* Trading Mode — próximamente */}
           <FlatRow
             icon={<div className="flat-row-icon" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(96,165,250,0.3)' }}><CandlestickChart size={20} strokeWidth={2} aria-hidden style={{ stroke: '#6a6a6a' }} /></div>}
@@ -451,6 +429,21 @@ export default function Home({ onSelect }) {
             subtitle={t.home.tradingModeSub}
             dimmed
             value={<StatusText>{t.home.comingSoon}</StatusText>}
+          />
+
+          {/* Trader Pass */}
+          <FlatRow
+            icon={
+              <div className="flat-row-icon" style={{ background: 'rgba(0,192,135,0.08)', border: '1px solid rgba(0,192,135,0.3)', position: 'relative' }}>
+                <Ticket size={20} strokeWidth={2} aria-hidden style={{ stroke: '#00c087' }} />
+                {hasClaimableRewards && (
+                  <div style={{ position: 'absolute', top: -3, right: -3, width: 10, height: 10, borderRadius: '50%', background: '#e05585', boxShadow: '0 0 0 2px var(--bg-surface), 0 0 0 3.5px #e05585', pointerEvents: 'none' }} />
+                )}
+              </div>
+            }
+            title={t.home.traderPass}
+            subtitle={t.home.traderPassSub}
+            onClick={() => onSelect('battle_pass')}
           />
 
           {/* Portfolio */}
