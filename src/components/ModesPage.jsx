@@ -30,25 +30,24 @@ export default function ModesPage({ onSelect }) {
 
       <div style={{ display: 'flex', flexDirection: 'column' }}>
 
-        {/* Trader Pass — activo */}
-        <div className="animate-fade-in-up stagger-1" style={{ background: 'var(--bg-surface)', border: '1px solid rgba(0,192,135,0.2)', borderRadius: 'var(--radius-lg)', padding: '4px 16px', marginBottom: 4 }}>
-          <FlatRow
-            icon={<div className="flat-row-icon" style={{ background: 'rgba(0,192,135,0.08)', border: '1px solid rgba(0,192,135,0.3)' }}><Ticket size={20} strokeWidth={2} aria-hidden style={{ stroke: '#00c087' }} /></div>}
-            title={t.home.traderPass}
-            subtitle={t.home.traderPassSub}
-            onClick={() => onSelect('battle_pass')}
-            value={<StatusText color="var(--green)">{t.academy?.newBadgeLabel ?? 'NEW'}</StatusText>}
-          />
-        </div>
-
         {/* Trading Mode — próximamente */}
-        <div className="animate-fade-in-up stagger-2">
+        <div className="animate-fade-in-up stagger-1">
           <FlatRow
             icon={<div className="flat-row-icon" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(96,165,250,0.3)' }}><CandlestickChart size={20} strokeWidth={2} aria-hidden style={{ stroke: '#6a6a6a' }} /></div>}
             title={t.home.tradingMode}
             subtitle={t.home.tradingModeSub}
             dimmed
             value={<StatusText>{t.home.comingSoon}</StatusText>}
+          />
+        </div>
+
+        {/* Trader Pass */}
+        <div className="animate-fade-in-up stagger-2">
+          <FlatRow
+            icon={<div className="flat-row-icon" style={{ background: 'rgba(0,192,135,0.08)', border: '1px solid rgba(0,192,135,0.3)' }}><Ticket size={20} strokeWidth={2} aria-hidden style={{ stroke: '#00c087' }} /></div>}
+            title={t.home.traderPass}
+            subtitle={t.home.traderPassSub}
+            onClick={() => onSelect('battle_pass')}
           />
         </div>
 
