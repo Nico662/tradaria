@@ -3100,6 +3100,363 @@ function BreakoutChart() {
   );
 }
 
+// ── Breaker Block ──────────────────────────────────────────────────────────────
+function BreakerBlockChart() {
+  const BG = '#060b10';
+  return (
+    <svg viewBox="0 0 188 158" width="100%" style={{ display:'block', background: BG }}>
+      {/* Bullish OB candles */}
+      <rect x="20" y="80" width="10" height="30" fill="#22d3a5" rx="1"/>
+      <line x1="25" y1="75" x2="25" y2="115" stroke="#22d3a5" strokeWidth="1.2"/>
+      <rect x="34" y="70" width="10" height="35" fill="#22d3a5" rx="1"/>
+      <line x1="39" y1="65" x2="39" y2="110" stroke="#22d3a5" strokeWidth="1.2"/>
+      {/* OB zone highlight */}
+      <rect x="20" y="65" width="24" height="30" fill="#22d3a5" fillOpacity="0.08" stroke="#22d3a5" strokeWidth="0.8" strokeDasharray="3,2"/>
+      <text x="22" y="62" fontFamily="Space Mono" fontSize="5.5" fill="#22d3a5" opacity="0.9">BULLISH OB</text>
+      {/* Price breaks below */}
+      <line x1="44" y1="90" x2="88" y2="40" stroke="#f5c842" strokeWidth="1" strokeDasharray="2,2" opacity="0.6"/>
+      <rect x="88" y="30" width="10" height="30" fill="#e05555" rx="1"/>
+      <rect x="100" y="20" width="10" height="38" fill="#e05555" rx="1"/>
+      <rect x="112" y="12" width="10" height="40" fill="#e05555" rx="1"/>
+      <text x="84" y="8" fontFamily="Space Mono" fontSize="5.5" fill="#e05555" opacity="0.9">BREAKS</text>
+      {/* Retest as resistance */}
+      <line x1="122" y1="30" x2="145" y2="62" stroke="#f5c842" strokeWidth="1" strokeDasharray="2,2" opacity="0.6"/>
+      <rect x="145" y="62" width="10" height="20" fill="#22d3a5" rx="1"/>
+      <line x1="150" y1="58" x2="150" y2="85" stroke="#22d3a5" strokeWidth="1.2"/>
+      {/* Resistance zone */}
+      <rect x="20" y="65" width="150" height="30" fill="#e05555" fillOpacity="0.05" stroke="#e05555" strokeWidth="0.6" strokeDasharray="3,2"/>
+      <text x="140" y="62" fontFamily="Space Mono" fontSize="5.5" fill="#e05555" opacity="0.9">RESISTANCE</text>
+      {/* Rejection */}
+      <rect x="157" y="80" width="10" height="35" fill="#e05555" rx="1"/>
+      <line x1="162" y1="68" x2="162" y2="118" stroke="#e05555" strokeWidth="1.2"/>
+      <text x="6" y="154" fontFamily="Space Mono" fontSize="5" fill="#4a6888" letterSpacing="0.08em">BREAKER BLOCK</text>
+    </svg>
+  );
+}
+
+// ── Mitigation Block ───────────────────────────────────────────────────────────
+function MitigationBlockChart() {
+  const BG = '#060b10';
+  return (
+    <svg viewBox="0 0 188 158" width="100%" style={{ display:'block', background: BG }}>
+      {/* Initial move up leaving imbalance */}
+      <rect x="20" y="110" width="10" height="20" fill="#22d3a5" rx="1"/>
+      <rect x="32" y="95" width="10" height="25" fill="#22d3a5" rx="1"/>
+      {/* Imbalance zone (mitigation block) */}
+      <rect x="32" y="80" width="10" height="20" fill="#f5c842" fillOpacity="0.15" stroke="#f5c842" strokeWidth="0.8" strokeDasharray="3,2"/>
+      <text x="44" y="88" fontFamily="Space Mono" fontSize="5.5" fill="#f5c842" opacity="0.9">MITIGATION</text>
+      <text x="44" y="96" fontFamily="Space Mono" fontSize="5.5" fill="#f5c842" opacity="0.9">BLOCK</text>
+      {/* Strong displacement candle */}
+      <rect x="44" y="40" width="12" height="58" fill="#22d3a5" rx="1"/>
+      <line x1="50" y1="30" x2="50" y2="100" stroke="#22d3a5" strokeWidth="1.2"/>
+      <rect x="58" y="30" width="12" height="40" fill="#22d3a5" rx="1"/>
+      {/* Retracement back to mitigation block */}
+      <line x1="70" y1="45" x2="90" y2="88" stroke="#f5c842" strokeWidth="1" strokeDasharray="2,2" opacity="0.7"/>
+      <rect x="90" y="80" width="10" height="20" fill="#e05555" rx="1"/>
+      <line x1="95" y1="76" x2="95" y2="102" stroke="#e05555" strokeWidth="1.2"/>
+      {/* Continuation up */}
+      <rect x="102" y="40" width="10" height="38" fill="#22d3a5" rx="1"/>
+      <rect x="114" y="28" width="10" height="35" fill="#22d3a5" rx="1"/>
+      <rect x="126" y="18" width="10" height="32" fill="#22d3a5" rx="1"/>
+      {/* Arrow label */}
+      <text x="78" y="78" fontFamily="Space Mono" fontSize="5.5" fill="#f5c842" opacity="0.9">↓ RETEST</text>
+      <text x="6" y="154" fontFamily="Space Mono" fontSize="5" fill="#4a6888" letterSpacing="0.08em">MITIGATION BLOCK</text>
+    </svg>
+  );
+}
+
+// ── Inducement ─────────────────────────────────────────────────────────────────
+function InducementChart() {
+  const BG = '#060b10';
+  return (
+    <svg viewBox="0 0 188 158" width="100%" style={{ display:'block', background: BG }}>
+      {/* Bearish context */}
+      <rect x="15" y="30" width="10" height="25" fill="#e05555" rx="1"/>
+      <rect x="27" y="38" width="10" height="20" fill="#e05555" rx="1"/>
+      <rect x="39" y="45" width="10" height="18" fill="#22d3a5" rx="1"/>
+      {/* Inducement — small false high */}
+      <rect x="51" y="30" width="10" height="20" fill="#22d3a5" rx="1"/>
+      <line x1="56" y1="22" x2="56" y2="52" stroke="#22d3a5" strokeWidth="1.2"/>
+      <rect x="63" y="35" width="10" height="20" fill="#22d3a5" rx="1"/>
+      {/* Inducement label */}
+      <line x1="56" y1="20" x2="56" y2="12" stroke="#f5c842" strokeWidth="1" strokeDasharray="2,1"/>
+      <text x="34" y="11" fontFamily="Space Mono" fontSize="5.5" fill="#f5c842" opacity="0.9">INDUCEMENT</text>
+      <text x="40" y="18" fontFamily="Space Mono" fontSize="5.5" fill="#f5c842" opacity="0.7">(trap!)</text>
+      {/* Liquidity sweep + real move */}
+      <rect x="75" y="18" width="10" height="38" fill="#e05555" rx="1"/>
+      <line x1="80" y1="12" x2="80" y2="58" stroke="#e05555" strokeWidth="1.2"/>
+      <text x="90" y="20" fontFamily="Space Mono" fontSize="5.5" fill="#e05555" opacity="0.9">SWEEP ↓</text>
+      {/* Real bearish move */}
+      <rect x="87" y="55" width="10" height="28" fill="#e05555" rx="1"/>
+      <rect x="99" y="68" width="10" height="28" fill="#e05555" rx="1"/>
+      <rect x="111" y="82" width="10" height="28" fill="#e05555" rx="1"/>
+      <rect x="123" y="98" width="10" height="28" fill="#e05555" rx="1"/>
+      <rect x="135" y="112" width="10" height="25" fill="#e05555" rx="1"/>
+      <text x="128" y="145" fontFamily="Space Mono" fontSize="5.5" fill="#e05555" opacity="0.9">REAL MOVE</text>
+      <text x="6" y="154" fontFamily="Space Mono" fontSize="5" fill="#4a6888" letterSpacing="0.08em">INDUCEMENT</text>
+    </svg>
+  );
+}
+
+// ── Equal Highs / Lows ─────────────────────────────────────────────────────────
+function EqualHighsLowsChart() {
+  const BG = '#060b10';
+  const eqY = 35;
+  return (
+    <svg viewBox="0 0 188 158" width="100%" style={{ display:'block', background: BG }}>
+      {/* Three equal highs */}
+      <rect x="20" y={eqY} width="10" height="40" fill="#22d3a5" rx="1"/>
+      <line x1="25" y1={eqY - 6} x2="25" y2={eqY + 44} stroke="#22d3a5" strokeWidth="1.2"/>
+      <rect x="45" y={eqY + 8} width="10" height="32" fill="#e05555" rx="1"/>
+      <line x1="50" y1={eqY + 2} x2="50" y2={eqY + 42} stroke="#e05555" strokeWidth="1.2"/>
+      <rect x="70" y={eqY} width="10" height="40" fill="#22d3a5" rx="1"/>
+      <line x1="75" y1={eqY - 6} x2="75" y2={eqY + 44} stroke="#22d3a5" strokeWidth="1.2"/>
+      <rect x="95" y={eqY + 8} width="10" height="32" fill="#e05555" rx="1"/>
+      <line x1="100" y1={eqY + 2} x2="100" y2={eqY + 42} stroke="#e05555" strokeWidth="1.2"/>
+      <rect x="120" y={eqY} width="10" height="40" fill="#22d3a5" rx="1"/>
+      <line x1="125" y1={eqY - 6} x2="125" y2={eqY + 44} stroke="#22d3a5" strokeWidth="1.2"/>
+      {/* Equal highs line */}
+      <line x1="15" y1={eqY - 6} x2="155" y2={eqY - 6} stroke="#f5c842" strokeWidth="1" strokeDasharray="4,2"/>
+      <text x="156" y={eqY - 2} fontFamily="Space Mono" fontSize="5.5" fill="#f5c842" opacity="0.9">EQH</text>
+      {/* Stop labels */}
+      <text x="18" y={eqY - 12} fontFamily="Space Mono" fontSize="4.5" fill="#f5c842" opacity="0.7">stops</text>
+      <text x="68" y={eqY - 12} fontFamily="Space Mono" fontSize="4.5" fill="#f5c842" opacity="0.7">stops</text>
+      <text x="118" y={eqY - 12} fontFamily="Space Mono" fontSize="4.5" fill="#f5c842" opacity="0.7">stops</text>
+      {/* Sweep spike and reversal */}
+      <rect x="140" y={eqY - 16} width="8" height="52" fill="#e05555" rx="1"/>
+      <line x1="144" y1={eqY - 22} x2="144" y2={eqY + 36} stroke="#e05555" strokeWidth="1.2"/>
+      <text x="134" y={eqY - 24} fontFamily="Space Mono" fontSize="5.5" fill="#e05555" opacity="0.9">SWEEP</text>
+      {/* Reversal */}
+      <rect x="150" y={eqY + 30} width="10" height="35" fill="#e05555" rx="1"/>
+      <rect x="162" y={eqY + 44} width="10" height="40" fill="#e05555" rx="1"/>
+      <text x="6" y="154" fontFamily="Space Mono" fontSize="5" fill="#4a6888" letterSpacing="0.08em">EQUAL HIGHS / LOWS</text>
+    </svg>
+  );
+}
+
+// ── Power of 3 (AMD) ───────────────────────────────────────────────────────────
+function PowerOf3Chart() {
+  const BG = '#060b10';
+  return (
+    <svg viewBox="0 0 188 158" width="100%" style={{ display:'block', background: BG }}>
+      {/* Phase backgrounds */}
+      <rect x="10" y="20" width="52" height="120" fill="#22d3a5" fillOpacity="0.05" stroke="#22d3a5" strokeWidth="0.5" rx="2"/>
+      <rect x="66" y="20" width="52" height="120" fill="#f5c842" fillOpacity="0.05" stroke="#f5c842" strokeWidth="0.5" rx="2"/>
+      <rect x="122" y="20" width="58" height="120" fill="#e05555" fillOpacity="0.05" stroke="#e05555" strokeWidth="0.5" rx="2"/>
+      {/* Phase labels */}
+      <text x="36" y="32" fontFamily="Space Mono" fontSize="5.5" fill="#22d3a5" textAnchor="middle">ACCUM</text>
+      <text x="92" y="32" fontFamily="Space Mono" fontSize="5.5" fill="#f5c842" textAnchor="middle">MANIP</text>
+      <text x="151" y="32" fontFamily="Space Mono" fontSize="5.5" fill="#e05555" textAnchor="middle">DISTRIB</text>
+      {/* A — Asia consolidation */}
+      <rect x="14" y="75" width="8" height="12" fill="#22d3a5" opacity="0.7" rx="1"/>
+      <rect x="24" y="78" width="8" height="10" fill="#e05555" opacity="0.7" rx="1"/>
+      <rect x="34" y="74" width="8" height="12" fill="#22d3a5" opacity="0.7" rx="1"/>
+      <rect x="44" y="77" width="8" height="10" fill="#e05555" opacity="0.7" rx="1"/>
+      {/* M — Judas swing UP then rejection */}
+      <rect x="70" y="58" width="8" height="28" fill="#22d3a5" opacity="0.8" rx="1"/>
+      <line x1="74" y1="50" x2="74" y2="90" stroke="#22d3a5" strokeWidth="1.2"/>
+      <text x="68" y="47" fontFamily="Space Mono" fontSize="4.5" fill="#f5c842">fake</text>
+      <rect x="80" y="68" width="8" height="22" fill="#e05555" opacity="0.8" rx="1"/>
+      <rect x="90" y="75" width="8" height="22" fill="#e05555" opacity="0.8" rx="1"/>
+      {/* D — real bearish move */}
+      <rect x="126" y="85" width="8" height="22" fill="#e05555" rx="1"/>
+      <rect x="136" y="98" width="8" height="22" fill="#e05555" rx="1"/>
+      <rect x="146" y="110" width="8" height="22" fill="#e05555" rx="1"/>
+      <rect x="156" y="120" width="8" height="22" fill="#e05555" rx="1"/>
+      <text x="6" y="154" fontFamily="Space Mono" fontSize="5" fill="#4a6888" letterSpacing="0.08em">POWER OF 3 (AMD)</text>
+    </svg>
+  );
+}
+
+// ── Judas Swing ────────────────────────────────────────────────────────────────
+function JudasSwingChart() {
+  const BG = '#060b10';
+  return (
+    <svg viewBox="0 0 188 158" width="100%" style={{ display:'block', background: BG }}>
+      {/* Asia session consolidation */}
+      <rect x="10" y="68" width="8" height="16" fill="#22d3a5" opacity="0.6" rx="1"/>
+      <rect x="20" y="70" width="8" height="12" fill="#e05555" opacity="0.6" rx="1"/>
+      <rect x="30" y="68" width="8" height="16" fill="#22d3a5" opacity="0.6" rx="1"/>
+      <rect x="40" y="72" width="8" height="12" fill="#e05555" opacity="0.6" rx="1"/>
+      <text x="10" y="98" fontFamily="Space Mono" fontSize="5" fill="#4a6888">ASIA</text>
+      {/* Vertical line = session open */}
+      <line x1="55" y1="18" x2="55" y2="140" stroke="#f5c842" strokeWidth="0.8" strokeDasharray="3,2" opacity="0.7"/>
+      <text x="48" y="15" fontFamily="Space Mono" fontSize="4.5" fill="#f5c842" opacity="0.8">OPEN</text>
+      {/* Judas swing UP (false move) */}
+      <rect x="58" y="40" width="10" height="34" fill="#22d3a5" rx="1"/>
+      <line x1="63" y1="30" x2="63" y2="78" stroke="#22d3a5" strokeWidth="1.2"/>
+      <rect x="70" y="48" width="10" height="28" fill="#22d3a5" rx="1"/>
+      <text x="58" y="26" fontFamily="Space Mono" fontSize="5.5" fill="#22d3a5" opacity="0.9">JUDAS</text>
+      <text x="58" y="34" fontFamily="Space Mono" fontSize="5.5" fill="#f5c842" opacity="0.9">SWING ↑</text>
+      {/* Reversal and real bearish move */}
+      <rect x="82" y="62" width="10" height="30" fill="#e05555" rx="1"/>
+      <rect x="94" y="78" width="10" height="32" fill="#e05555" rx="1"/>
+      <rect x="106" y="92" width="10" height="32" fill="#e05555" rx="1"/>
+      <rect x="118" y="106" width="10" height="28" fill="#e05555" rx="1"/>
+      <rect x="130" y="116" width="10" height="25" fill="#e05555" rx="1"/>
+      <text x="88" y="150" fontFamily="Space Mono" fontSize="5.5" fill="#e05555" opacity="0.9">REAL MOVE ↓</text>
+      <text x="6" y="154" fontFamily="Space Mono" fontSize="5" fill="#4a6888" letterSpacing="0.08em">JUDAS SWING</text>
+    </svg>
+  );
+}
+
+// ── Dealing Range ──────────────────────────────────────────────────────────────
+function DealingRangeChart() {
+  const BG = '#060b10';
+  const high = 22, low = 128, mid = (high + low) / 2;
+  return (
+    <svg viewBox="0 0 188 158" width="100%" style={{ display:'block', background: BG }}>
+      {/* Premium zone */}
+      <rect x="10" y={high} width="168" height={mid - high} fill="#e05555" fillOpacity="0.07"/>
+      <text x="80" y={high + 12} fontFamily="Space Mono" fontSize="5.5" fill="#e05555" textAnchor="middle" opacity="0.9">PREMIUM — SELL</text>
+      {/* Discount zone */}
+      <rect x="10" y={mid} width="168" height={low - mid} fill="#22d3a5" fillOpacity="0.07"/>
+      <text x="80" y={mid + 14} fontFamily="Space Mono" fontSize="5.5" fill="#22d3a5" textAnchor="middle" opacity="0.9">DISCOUNT — BUY</text>
+      {/* Boundary lines */}
+      <line x1="10" y1={high} x2="178" y2={high} stroke="#e05555" strokeWidth="1.2" strokeDasharray="4,2"/>
+      <text x="2" y={high + 4} fontFamily="Space Mono" fontSize="4.5" fill="#e05555" opacity="0.8">H</text>
+      <line x1="10" y1={low} x2="178" y2={low} stroke="#22d3a5" strokeWidth="1.2" strokeDasharray="4,2"/>
+      <text x="2" y={low + 4} fontFamily="Space Mono" fontSize="4.5" fill="#22d3a5" opacity="0.8">L</text>
+      <line x1="10" y1={mid} x2="178" y2={mid} stroke="#f5c842" strokeWidth="1" strokeDasharray="3,2"/>
+      <text x="2" y={mid + 4} fontFamily="Space Mono" fontSize="4.5" fill="#f5c842" opacity="0.8">50%</text>
+      {/* Price bouncing in range */}
+      <polyline points="20,120 40,45 65,115 90,38 115,110 140,42 165,105" fill="none" stroke="#f5c842" strokeWidth="1.5" opacity="0.8"/>
+      <text x="6" y="154" fontFamily="Space Mono" fontSize="5" fill="#4a6888" letterSpacing="0.08em">DEALING RANGE</text>
+    </svg>
+  );
+}
+
+// ── Turtle Soup ────────────────────────────────────────────────────────────────
+function TurtleSoupChart() {
+  const BG = '#060b10';
+  const prevHighY = 45;
+  return (
+    <svg viewBox="0 0 188 158" width="100%" style={{ display:'block', background: BG }}>
+      {/* Build-up candles */}
+      <rect x="10" y="80" width="10" height="28" fill="#22d3a5" rx="1"/>
+      <rect x="22" y="68" width="10" height="30" fill="#22d3a5" rx="1"/>
+      <rect x="34" y="58" width="10" height="28" fill="#22d3a5" rx="1"/>
+      <rect x="46" y="50" width="10" height="25" fill="#22d3a5" rx="1"/>
+      {/* Previous high line */}
+      <line x1="10" y1={prevHighY} x2="178" y2={prevHighY} stroke="#f5c842" strokeWidth="1" strokeDasharray="4,2"/>
+      <text x="140" y={prevHighY - 3} fontFamily="Space Mono" fontSize="5" fill="#f5c842" opacity="0.9">PREV HIGH</text>
+      {/* Fake breakout spike */}
+      <rect x="58" y={prevHighY - 18} width="10" height="43" fill="#22d3a5" rx="1"/>
+      <line x1="63" y1={prevHighY - 24} x2="63" y2={prevHighY + 20} stroke="#22d3a5" strokeWidth="1.2"/>
+      <text x="52" y={prevHighY - 26} fontFamily="Space Mono" fontSize="5.5" fill="#22d3a5" opacity="0.9">FAKE!</text>
+      {/* Turtle Soup short entry marker */}
+      <circle cx="63" cy={prevHighY - 24} r="3.5" fill="none" stroke="#f5c842" strokeWidth="1.2"/>
+      <text x="68" y={prevHighY - 22} fontFamily="Space Mono" fontSize="4.5" fill="#f5c842" opacity="0.9">SHORT ↓</text>
+      {/* Reversal */}
+      <rect x="70" y="60" width="10" height="30" fill="#e05555" rx="1"/>
+      <rect x="82" y="72" width="10" height="34" fill="#e05555" rx="1"/>
+      <rect x="94" y="88" width="10" height="34" fill="#e05555" rx="1"/>
+      <rect x="106" y="102" width="10" height="34" fill="#e05555" rx="1"/>
+      <rect x="118" y="114" width="10" height="28" fill="#e05555" rx="1"/>
+      <text x="6" y="154" fontFamily="Space Mono" fontSize="5" fill="#4a6888" letterSpacing="0.08em">TURTLE SOUP</text>
+    </svg>
+  );
+}
+
+// ── Risk/Reward ────────────────────────────────────────────────────────────────
+function RiskRewardChart() {
+  const BG = '#060b10';
+  const entryY = 90, stopY = 118, tp1Y = 34;
+  return (
+    <svg viewBox="0 0 188 158" width="100%" style={{ display:'block', background: BG }}>
+      {/* Background zones */}
+      <rect x="40" y={tp1Y} width="120" height={entryY - tp1Y} fill="#22d3a5" fillOpacity="0.06"/>
+      <rect x="40" y={entryY} width="120" height={stopY - entryY} fill="#e05555" fillOpacity="0.06"/>
+      {/* Entry line */}
+      <line x1="40" y1={entryY} x2="160" y2={entryY} stroke="#f5c842" strokeWidth="1.2" strokeDasharray="4,2"/>
+      <text x="162" y={entryY + 4} fontFamily="Space Mono" fontSize="5" fill="#f5c842" opacity="0.9">ENTRY</text>
+      {/* Stop loss line */}
+      <line x1="40" y1={stopY} x2="160" y2={stopY} stroke="#e05555" strokeWidth="1.2" strokeDasharray="4,2"/>
+      <text x="162" y={stopY + 4} fontFamily="Space Mono" fontSize="5" fill="#e05555" opacity="0.9">SL</text>
+      {/* Take profit line */}
+      <line x1="40" y1={tp1Y} x2="160" y2={tp1Y} stroke="#22d3a5" strokeWidth="1.2" strokeDasharray="4,2"/>
+      <text x="162" y={tp1Y + 4} fontFamily="Space Mono" fontSize="5" fill="#22d3a5" opacity="0.9">TP</text>
+      {/* R:R labels */}
+      <text x="8" y={(entryY + stopY) / 2 + 2} fontFamily="Space Mono" fontSize="5" fill="#e05555" textAnchor="middle">1R</text>
+      <text x="8" y={(entryY + tp1Y) / 2 + 2} fontFamily="Space Mono" fontSize="5" fill="#22d3a5" textAnchor="middle">3R</text>
+      {/* Candles going up */}
+      <rect x="50" y="98" width="10" height="20" fill="#22d3a5" rx="1"/>
+      <rect x="62" y="84" width="10" height="20" fill="#22d3a5" rx="1"/>
+      <rect x="74" y="68" width="10" height="20" fill="#22d3a5" rx="1"/>
+      <rect x="86" y="54" width="10" height="20" fill="#22d3a5" rx="1"/>
+      <rect x="98" y="38" width="10" height="20" fill="#22d3a5" rx="1"/>
+      {/* R:R ratio label */}
+      <text x="118" y="62" fontFamily="Space Mono" fontSize="8" fill="#22d3a5" fontWeight="bold">1:3</text>
+      <text x="118" y="72" fontFamily="Space Mono" fontSize="5" fill="#22d3a5" opacity="0.7">R:R</text>
+      <text x="6" y="154" fontFamily="Space Mono" fontSize="5" fill="#4a6888" letterSpacing="0.08em">RISK / REWARD</text>
+    </svg>
+  );
+}
+
+// ── Position Sizing ────────────────────────────────────────────────────────────
+function PositionSizingChart() {
+  const BG = '#060b10';
+  return (
+    <svg viewBox="0 0 188 158" width="100%" style={{ display:'block', background: BG }}>
+      {/* Account balance bar */}
+      <text x="10" y="28" fontFamily="Space Mono" fontSize="6" fill="#f5c842" opacity="0.9">ACCOUNT: $10,000</text>
+      <rect x="10" y="34" width="168" height="14" fill="#22d3a5" fillOpacity="0.15" stroke="#22d3a5" strokeWidth="0.8" rx="2"/>
+      {/* 1% risk highlight */}
+      <rect x="10" y="34" width="17" height="14" fill="#e05555" fillOpacity="0.5" rx="2"/>
+      <text x="10" y="60" fontFamily="Space Mono" fontSize="5.5" fill="#e05555" opacity="0.9">1% RISK = $100 max loss</text>
+      {/* Stop distance */}
+      <text x="10" y="76" fontFamily="Space Mono" fontSize="5.5" fill="#f5c842" opacity="0.8">STOP: 50 pips</text>
+      {/* Formula */}
+      <rect x="10" y="82" width="168" height="30" fill="#22d3a5" fillOpacity="0.05" stroke="#22d3a5" strokeWidth="0.6" rx="3"/>
+      <text x="94" y="94" fontFamily="Space Mono" fontSize="5.5" fill="#22d3a5" textAnchor="middle" opacity="0.9">$100 ÷ (50 pips × $1)</text>
+      <text x="94" y="106" fontFamily="Space Mono" fontSize="6" fill="#22d3a5" textAnchor="middle" fontWeight="bold">= 2 MINI LOTS</text>
+      {/* Visual bars showing different lot sizes */}
+      <text x="10" y="126" fontFamily="Space Mono" fontSize="5" fill="#4a6888" opacity="0.9">RISK % PER TRADE:</text>
+      <rect x="10" y="130" width="8" height="12" fill="#22d3a5" rx="1" opacity="0.8"/>
+      <text x="20" y="140" fontFamily="Space Mono" fontSize="4.5" fill="#22d3a5" opacity="0.7">0.5%</text>
+      <rect x="46" y="128" width="12" height="14" fill="#f5c842" rx="1" opacity="0.8"/>
+      <text x="60" y="140" fontFamily="Space Mono" fontSize="4.5" fill="#f5c842" opacity="0.7">1%</text>
+      <rect x="90" y="126" width="18" height="16" fill="#e05555" rx="1" opacity="0.8"/>
+      <text x="110" y="140" fontFamily="Space Mono" fontSize="4.5" fill="#e05555" opacity="0.7">2%</text>
+      <text x="6" y="154" fontFamily="Space Mono" fontSize="5" fill="#4a6888" letterSpacing="0.08em">POSITION SIZING</text>
+    </svg>
+  );
+}
+
+// ── Leverage & Margin Call ─────────────────────────────────────────────────────
+function LeverageMarginChart() {
+  const BG = '#060b10';
+  return (
+    <svg viewBox="0 0 188 158" width="100%" style={{ display:'block', background: BG }}>
+      {/* Leverage label */}
+      <text x="10" y="20" fontFamily="Space Mono" fontSize="6" fill="#f5c842" opacity="0.9">LEVERAGE 100:1</text>
+      {/* Deposit vs control */}
+      <text x="10" y="34" fontFamily="Space Mono" fontSize="5" fill="#4a6888" opacity="0.8">DEPOSIT</text>
+      <rect x="10" y="36" width="16" height="12" fill="#f5c842" fillOpacity="0.6" rx="1"/>
+      <text x="28" y="45" fontFamily="Space Mono" fontSize="5" fill="#f5c842" opacity="0.9">$1,000</text>
+      <text x="10" y="58" fontFamily="Space Mono" fontSize="5" fill="#4a6888" opacity="0.8">CONTROLS</text>
+      <rect x="10" y="60" width="160" height="12" fill="#f5c842" fillOpacity="0.15" stroke="#f5c842" strokeWidth="0.6" rx="1"/>
+      <text x="80" y="69" fontFamily="Space Mono" fontSize="5.5" fill="#f5c842" textAnchor="middle">$100,000</text>
+      {/* 1% move scenarios */}
+      <line x1="10" y1="84" x2="178" y2="84" stroke="#4a6888" strokeWidth="0.5" opacity="0.4"/>
+      <text x="10" y="80" fontFamily="Space Mono" fontSize="5" fill="#4a6888" opacity="0.7">1% move:</text>
+      {/* Win */}
+      <rect x="10" y="86" width="78" height="22" fill="#22d3a5" fillOpacity="0.08" stroke="#22d3a5" strokeWidth="0.6" rx="2"/>
+      <text x="49" y="96" fontFamily="Space Mono" fontSize="5" fill="#22d3a5" textAnchor="middle">+$1,000 ↑</text>
+      <text x="49" y="104" fontFamily="Space Mono" fontSize="4.5" fill="#22d3a5" textAnchor="middle" opacity="0.7">(+100%!)</text>
+      {/* Loss */}
+      <rect x="92" y="86" width="78" height="22" fill="#e05555" fillOpacity="0.08" stroke="#e05555" strokeWidth="0.6" rx="2"/>
+      <text x="131" y="96" fontFamily="Space Mono" fontSize="5" fill="#e05555" textAnchor="middle">-$1,000 ↓</text>
+      <text x="131" y="104" fontFamily="Space Mono" fontSize="4.5" fill="#e05555" textAnchor="middle" opacity="0.7">MARGIN CALL!</text>
+      {/* Warning */}
+      <rect x="10" y="116" width="168" height="22" fill="#e05555" fillOpacity="0.08" stroke="#e05555" strokeWidth="0.8" rx="3"/>
+      <text x="94" y="126" fontFamily="Space Mono" fontSize="5" fill="#e05555" textAnchor="middle" opacity="0.9">⚠ Broker closes positions</text>
+      <text x="94" y="134" fontFamily="Space Mono" fontSize="4.5" fill="#e05555" textAnchor="middle" opacity="0.7">when equity {'<'} required margin</text>
+      <text x="6" y="154" fontFamily="Space Mono" fontSize="5" fill="#4a6888" letterSpacing="0.08em">LEVERAGE &amp; MARGIN CALL</text>
+    </svg>
+  );
+}
+
 export const CHARTS = {
   fvg:                FVGChart,
   displacement:       DisplacementChart,
@@ -3135,4 +3492,15 @@ export const CHARTS = {
   breakout:            BreakoutChart,
   liquidity:           LiquidityChart,
   consolidation:       ConsolidationChart,
+  breaker_block:       BreakerBlockChart,
+  mitigation_block:    MitigationBlockChart,
+  inducement:          InducementChart,
+  equal_highs_lows:    EqualHighsLowsChart,
+  power_of_3:          PowerOf3Chart,
+  judas_swing:         JudasSwingChart,
+  dealing_range:       DealingRangeChart,
+  turtle_soup:         TurtleSoupChart,
+  risk_reward:         RiskRewardChart,
+  position_sizing:     PositionSizingChart,
+  leverage_margin:     LeverageMarginChart,
 };
