@@ -610,6 +610,17 @@ html, body {
 }
 .quiz-circle-anim { animation: quizCircleIn 0.2s ease forwards; }
 
+@keyframes xpBig {
+  from { transform: scale(0.5); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+.xp-pop-big {
+  animation: xpBig 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .xp-pop-big { animation: none; }
+}
+
 /* Progress ring */
 .concept-progress-ring { transition: stroke-dashoffset 0.6s ease; }
 @media (prefers-reduced-motion: reduce) {

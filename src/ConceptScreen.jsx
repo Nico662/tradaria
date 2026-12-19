@@ -377,127 +377,118 @@ function ConceptQuiz({ index, learnedDays, onLearn, onBack }) {
   const expl    = quiz.explanation[lang]  || quiz.explanation.en;
 
   const [selected, setSelected] = useState(null);
-  const [showXP,   setShowXP]   = useState(false);
 
-  const totalN   = GLOSSARY.length;
-  const learned  = learnedDays.size;
+  const totalN  = GLOSSARY.length;
+  const learned = learnedDays.size;
+  const streak  = computeStreak(learnedDays);
+
+  const wordName   = entry.word[lang] || entry.word.en;
+  const siglaMatch = wordName.match(/\(([^)]+)\)/);
+  const sigla      = siglaMatch
+    ? siglaMatch[1]
+    : wordName.split(/\s+/).slice(0, 3).map(w => w[0]).join('').toUpperCase();
 
   function handleSelect(i) {
     if (selected !== null) return;
     setSelected(i);
-    if (i === quiz.correct) {
-      setShowXP(true);
-      setTimeout(() => setShowXP(false), 1300);
-      onLearn(index, index === (getUTCDoy(0) % totalN));
-    }
+    if (i === quiz.correct) onLearn(index, index === (getUTCDoy(0) % totalN));
   }
 
-  const LETTERS = ['A', 'B', 'C'];
+  const isCorrect = selected === quiz.correct;
+  const LETTERS   = ['A', 'B', 'C'];
 
   return (
     <div style={{ padding: '0 20px 80px' }}>
-      <p style={{ fontSize: '15px', color: 'var(--text-primary)', lineHeight: 1.65, margin: '0 0 24px', fontWeight: 600 }}>
+      {/* Quiz label */}
+      <p style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', fontFamily: 'var(--font-body)', letterSpacing: '0.08em', margin: '0 0 10px' }}>
+        {sigla} · {t.wotd.quizTitle.toUpperCase()}
+      </p>
+      {/* Question */}
+      <p style={{ fontSize: '24px', fontWeight: 900, color: 'var(--text-primary)', lineHeight: 1.25, margin: '0 0 24px', fontFamily: 'var(--font-body)' }}>
         {q}
       </p>
 
+      {/* Options */}
       {opts.map((opt, i) => {
-        const isCorrect = i === quiz.correct;
-        const isSelected = selected === i;
-        const showResult = selected !== null;
-        let circleColor = 'var(--border-default)';
-        let circleBg    = 'transparent';
-        let circleText  = 'var(--text-muted)';
-        if (showResult && isSelected && isCorrect) { circleColor = 'var(--green)'; circleBg = 'var(--green)'; circleText = '#0d0d0d'; }
-        if (showResult && isSelected && !isCorrect) { circleColor = 'var(--pink)'; circleBg = 'var(--pink)'; circleText = '#0d0d0d'; }
-        if (showResult && !isSelected && isCorrect) { circleColor = 'var(--green)'; }
+        const isOpt = i === quiz.correct;
+        const isSel = selected === i;
+        const shown = selected !== null;
+        let rowBg = 'transparent', border = '1px solid transparent';
+        let circBg = 'transparent', circBorder = 'var(--border-default)';
+        let circContent = <span style={{ fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 800, color: shown ? 'var(--text-hint)' : 'var(--text-secondary)' }}>{LETTERS[i]}</span>;
+        let optColor = shown ? 'var(--text-hint)' : 'var(--text-secondary)';
+        if (shown) {
+          if (isSel && isOpt)  { rowBg = 'rgba(0,192,135,0.07)'; circBg = 'var(--green)'; circBorder = 'var(--green)'; circContent = <Check size={14} strokeWidth={3} style={{ stroke: '#0d0d0d' }} />; optColor = 'var(--green)'; }
+          if (isSel && !isOpt) { rowBg = 'rgba(224,85,133,0.07)'; circBg = 'var(--pink)'; circBorder = 'var(--pink)'; circContent = <X size={14} strokeWidth={3} style={{ stroke: '#0d0d0d' }} />; optColor = 'var(--pink)'; }
+          if (!isSel && isOpt && !isCorrect) { border = '1px solid var(--green)'; optColor = 'var(--text-primary)'; }
+        }
         return (
           <button
             key={i}
             onClick={() => handleSelect(i)}
-            style={{
-              width: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '14px',
-              background: showResult && isSelected
-                ? (isCorrect ? 'rgba(0,192,135,0.07)' : 'rgba(224,85,133,0.07)')
-                : 'var(--bg-surface)',
-              border: `1px solid ${circleColor === 'var(--border-default)' ? 'var(--border-default)' : circleColor + '55'}`,
-              borderRadius: '10px',
-              padding: '14px 16px',
-              cursor: selected !== null ? 'default' : 'pointer',
-              textAlign: 'left',
-              marginBottom: '10px',
-              transition: 'background 0.15s',
-            }}
+            style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '14px', background: rowBg, border, borderRadius: '10px', padding: '14px 16px', cursor: selected !== null ? 'default' : 'pointer', textAlign: 'left', marginBottom: '10px', transition: 'background 0.15s' }}
           >
             <div
-              className={showResult && isSelected ? 'quiz-circle-anim' : ''}
-              style={{
-                width: 28, height: 28, borderRadius: '50%',
-                border: `2px solid ${circleColor}`,
-                background: circleBg,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                flexShrink: 0,
-              }}
+              className={shown && isSel ? 'quiz-circle-anim' : ''}
+              style={{ width: 28, height: 28, borderRadius: '50%', border: `2px solid ${circBorder}`, background: circBg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
             >
-              {showResult && isSelected && isCorrect
-                ? <Check size={14} strokeWidth={3} style={{ stroke: circleText }} />
-                : showResult && isSelected && !isCorrect
-                  ? <X size={14} strokeWidth={3} style={{ stroke: circleText }} />
-                  : <span style={{ fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 800, color: selected !== null ? 'var(--text-hint)' : 'var(--text-secondary)' }}>{LETTERS[i]}</span>
-              }
+              {circContent}
             </div>
-            <span style={{ fontSize: '14px', color: 'var(--text-primary)', fontFamily: 'var(--font-body)', lineHeight: 1.4 }}>
-              {opt}
-            </span>
+            <span style={{ fontSize: '14px', color: optColor, fontFamily: 'var(--font-body)', lineHeight: 1.4 }}>{opt}</span>
           </button>
         );
       })}
 
-      {/* Explanation after answering */}
+      {/* Post-answer */}
       {selected !== null && (
-        <div style={{
-          marginTop: '16px',
-          padding: '14px 16px',
-          background: selected === quiz.correct ? 'rgba(0,192,135,0.07)' : 'rgba(224,85,133,0.07)',
-          borderRadius: '10px',
-          borderLeft: `3px solid ${selected === quiz.correct ? 'var(--green)' : 'var(--pink)'}`,
-        }}>
-          <div style={{ fontSize: '12px', fontWeight: 800, color: selected === quiz.correct ? 'var(--green)' : 'var(--pink)', fontFamily: 'var(--font-body)', marginBottom: '6px', letterSpacing: '0.06em' }}>
-            {selected === quiz.correct ? t.wotd.quizCorrect : t.wotd.quizWrong}
+        isCorrect ? (
+          <div style={{ marginTop: '8px' }}>
+            <div className="xp-pop-big" style={{ fontSize: '50px', fontWeight: 900, color: 'var(--green)', fontFamily: 'var(--font-body)', textAlign: 'center', margin: '0 0 8px' }}>
+              +50 XP
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginBottom: '20px' }}>
+              <span style={{ fontSize: '16px' }}>🔥</span>
+              <span style={{ fontSize: '14px', color: 'var(--pink)', fontWeight: 700, fontFamily: 'var(--font-body)' }}>
+                {t.wotd.quizStreakLine.replace('{n}', streak)}
+              </span>
+            </div>
+            <div style={{ marginBottom: '20px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontFamily: 'var(--font-body)', marginBottom: '8px' }}>
+                {t.wotd.quizProgress.replace('{x}', learned).replace('{n}', totalN)}
+              </div>
+              <div style={{ height: '6px', background: 'var(--border-default)', borderRadius: '3px', overflow: 'hidden' }}>
+                <div style={{ height: '100%', width: `${Math.min(100, (learned / totalN) * 100)}%`, background: 'var(--green)', borderRadius: '3px', transition: 'width 0.5s ease' }} />
+              </div>
+            </div>
+            <button
+              onClick={onBack}
+              style={{ width: '100%', padding: '14px', background: 'var(--pink)', border: 'none', borderRadius: '12px', color: '#fff', fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 800, cursor: 'pointer', letterSpacing: '0.03em' }}
+            >
+              {t.wotd.quizContinue}
+            </button>
           </div>
-          <p style={{ fontSize: '13px', color: 'var(--text-secondary)', margin: 0, lineHeight: 1.6 }}>
-            {expl}
-          </p>
-        </div>
-      )}
-
-      {/* XP pop */}
-      {showXP && (
-        <div style={{ position: 'relative', height: 0 }}>
-          <div className="xp-pop" style={{ top: '-60px' }}>+50 XP</div>
-        </div>
-      )}
-
-      {/* Progress bar */}
-      {selected !== null && (
-        <div style={{ marginTop: '24px' }}>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontFamily: 'var(--font-body)', marginBottom: '8px' }}>
-            {t.wotd.quizProgress
-              .replace('{x}', learned)
-              .replace('{n}', totalN)}
+        ) : (
+          <div style={{ marginTop: '12px' }}>
+            <div style={{ fontSize: '36px', fontWeight: 900, color: 'var(--pink)', fontFamily: 'var(--font-body)', marginBottom: '10px' }}>
+              {t.wotd.quizAlmost}
+            </div>
+            <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: '0 0 20px', lineHeight: 1.6 }}>{expl}</p>
+            <div style={{ marginBottom: '20px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontFamily: 'var(--font-body)', marginBottom: '8px' }}>
+                {t.wotd.quizProgress.replace('{x}', learned).replace('{n}', totalN)}
+              </div>
+              <div style={{ height: '6px', background: 'var(--border-default)', borderRadius: '3px', overflow: 'hidden' }}>
+                <div style={{ height: '100%', width: `${Math.min(100, (learned / totalN) * 100)}%`, background: 'var(--green)', borderRadius: '3px', transition: 'width 0.5s ease' }} />
+              </div>
+            </div>
+            <button
+              onClick={onBack}
+              style={{ width: '100%', padding: '14px', background: 'transparent', border: '1.5px solid var(--pink)', borderRadius: '12px', color: 'var(--pink)', fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 800, cursor: 'pointer', letterSpacing: '0.03em' }}
+            >
+              {t.wotd.quizContinue}
+            </button>
           </div>
-          <div style={{ height: '4px', background: 'var(--border-default)', borderRadius: '2px', overflow: 'hidden' }}>
-            <div style={{
-              height: '100%',
-              width: `${Math.min(100, (learned / totalN) * 100)}%`,
-              background: 'var(--green)',
-              borderRadius: '2px',
-              transition: 'width 0.5s ease',
-            }} />
-          </div>
-        </div>
+        )
       )}
     </div>
   );
