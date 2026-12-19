@@ -586,6 +586,13 @@ html, body {
   .concept-candle, .concept-candle-wick { animation: none !important; }
 }
 
+/* Compact chart in the Home concept-of-day card */
+.concept-mini-chart svg {
+  display: block;
+  width: 100%;
+  height: 120px;
+}
+
 @keyframes xpPop {
   0%   { transform: scale(0.5) translateY(0);   opacity: 0; }
   50%  { transform: scale(1.3) translateY(-12px); opacity: 1; }

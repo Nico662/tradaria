@@ -1,3 +1,4 @@
+import { useRef, useEffect } from 'react';
 import { useLang } from './LangContext.jsx';
 import { GLOSSARY } from './tradingGlossary.js';
 import { CHARTS } from './glossaryCharts.jsx';
@@ -33,53 +34,53 @@ function WordTitle({ word, accentColor, style }) {
   );
 }
 
-// Minimal animated candle chart for the home card
+// Compact candle chart for the home card — same SVG components as ConceptScreen
 function MiniCandleChart({ entry }) {
+  const wrapRef = useRef(null);
   const ChartComp = entry.chartId ? CHARTS[entry.chartId] : null;
-  if (ChartComp) {
-    return (
-      <div style={{ borderRadius: '8px', overflow: 'hidden', marginBottom: '12px', height: '90px' }}>
-        <ChartComp />
-      </div>
-    );
-  }
-  // Fallback: generic mini candlestick chart
-  const candles = [
-    { x: 14, O: 50, H: 55, L: 44, C: 53 },
-    { x: 28, O: 53, H: 57, L: 51, C: 52 },
-    { x: 42, O: 52, H: 58, L: 48, C: 56 },
-    { x: 56, O: 55, H: 60, L: 52, C: 54 },
-    { x: 70, O: 54, H: 62, L: 51, C: 60 },
-    { x: 84, O: 60, H: 65, L: 58, C: 61 },
-  ];
-  const pMin = 44, pMax = 65;
-  const py = p => 10 + (pMax - p) * 60 / (pMax - pMin);
+
+  useEffect(() => {
+    const svg = wrapRef.current?.querySelector('svg');
+    if (svg) svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+  }, [entry.chartId]);
+
+  const content = ChartComp ? (
+    <ChartComp />
+  ) : (
+    // Fallback: generic mini candlestick chart (all GLOSSARY entries have chartIds)
+    <svg viewBox="0 0 98 78" width="100%" style={{ display: 'block' }}>
+      {[
+        { x: 14, O: 50, H: 55, L: 44, C: 53 },
+        { x: 28, O: 53, H: 57, L: 51, C: 52 },
+        { x: 42, O: 52, H: 58, L: 48, C: 56 },
+        { x: 56, O: 55, H: 60, L: 52, C: 54 },
+        { x: 70, O: 54, H: 62, L: 51, C: 60 },
+        { x: 84, O: 60, H: 65, L: 58, C: 61 },
+      ].map(({ x, O, H, L, C }, i) => {
+        const bull = C >= O;
+        const col  = bull ? 'var(--green)' : 'var(--pink)';
+        const py   = p => 10 + (65 - p) * 60 / 21;
+        const bodyY = py(Math.max(O, C));
+        const bodyH = Math.max(py(Math.min(O, C)) - bodyY, 1.5);
+        return (
+          <g key={i}>
+            <line x1={x} y1={py(H)} x2={x} y2={py(L)} stroke={col} strokeWidth="1" opacity="0.7"
+              className="concept-candle-wick" style={{ animationDelay: `${i * 0.08}s` }} />
+            <rect x={x - 4} y={bodyY} width={8} height={bodyH} fill={col} rx="0.5"
+              className="concept-candle" style={{ animationDelay: `${i * 0.08}s` }} />
+          </g>
+        );
+      })}
+    </svg>
+  );
+
   return (
-    <div style={{ borderRadius: '8px', overflow: 'hidden', marginBottom: '12px' }}>
-      <svg viewBox="0 0 98 78" width="100%" style={{ display: 'block' }}>
-        {candles.map(({ x, O, H, L, C }, i) => {
-          const bull = C >= O;
-          const col  = bull ? 'var(--green)' : 'var(--pink)';
-          const bodyY = py(Math.max(O, C));
-          const bodyH = Math.max(py(Math.min(O, C)) - bodyY, 1.5);
-          return (
-            <g key={i}>
-              <line
-                x1={x} y1={py(H)} x2={x} y2={py(L)}
-                stroke={col} strokeWidth="1" opacity="0.7"
-                className="concept-candle-wick"
-                style={{ animationDelay: `${i * 0.08}s` }}
-              />
-              <rect
-                x={x - 4} y={bodyY} width={8} height={bodyH}
-                fill={col} rx="0.5"
-                className="concept-candle"
-                style={{ animationDelay: `${i * 0.08}s` }}
-              />
-            </g>
-          );
-        })}
-      </svg>
+    <div
+      ref={wrapRef}
+      className="concept-mini-chart"
+      style={{ borderRadius: '8px', overflow: 'hidden', marginBottom: '12px', opacity: 0.85 }}
+    >
+      {content}
     </div>
   );
 }
@@ -132,7 +133,7 @@ export default function ConceptOfDay({ onNavigate }) {
       </div>
 
       {/* Term title */}
-      <div style={{ marginBottom: '10px' }}>
+      <div style={{ marginBottom: '12px' }}>
         <WordTitle
           word={word}
           accentColor="var(--green)"
