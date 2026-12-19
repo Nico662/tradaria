@@ -1,3 +1,8 @@
+const CAT_STRUCTURE   = { en: 'Structure',   es: 'Estructura', de: 'Struktur'    };
+const CAT_LIQUIDITY   = { en: 'Liquidity',   es: 'Liquidez',   de: 'Liquidität'  };
+const CAT_ENTRIES     = { en: 'Entries',     es: 'Entradas',   de: 'Einstiege'   };
+const CAT_MANAGEMENT  = { en: 'Management',  es: 'Gestión',    de: 'Verwaltung'  };
+
 export const GLOSSARY = [
   {
     word: { en: 'Liquidity', es: 'Liquidez', de: 'Liquidität' },
@@ -18,6 +23,17 @@ export const GLOSSARY = [
       de: 'Institutionelle Trader brauchen Liquidität, um große Positionen zu füllen.',
     },
     chartId: 'liquidity',
+    category: CAT_LIQUIDITY,
+    quiz: {
+      q: { en: 'What is a liquidity pool?', es: '¿Qué es un pool de liquidez?', de: 'Was ist ein Liquiditätspool?' },
+      options: [
+        { en: 'A zone where many stops and pending orders cluster', es: 'Una zona donde se agrupan stops y órdenes pendientes', de: 'Eine Zone, in der viele Stops und Orders clustern' },
+        { en: 'A chart pattern predicting a reversal', es: 'Un patrón gráfico que predice una reversión', de: 'Ein Chartmuster, das eine Umkehr vorhersagt' },
+        { en: 'A period of extreme low volatility', es: 'Un período de volatilidad extremadamente baja', de: 'Ein Zeitraum extrem niedriger Volatilität' },
+      ],
+      correct: 0,
+      explanation: { en: 'Liquidity pools form where stops cluster — above swing highs or below swing lows — and smart money targets those zones to fill large orders.', es: 'Los pools de liquidez se forman donde se agrupan stops — sobre máximos o bajo mínimos — y el dinero inteligente apunta a esas zonas.', de: 'Liquiditätspools entstehen, wo Stops clustern — über Swing-Hochs oder unter Swing-Tiefs — und Smart Money zielt auf diese Zonen.' },
+    },
   },
   {
     chartId: 'fvg',
@@ -37,6 +53,17 @@ export const GLOSSARY = [
       en: 'FVGs form when a three-candle pattern leaves a gap between the first and third candle wicks. ICT traders use these as high-probability entry zones.',
       es: 'Los FVG se forman con un patrón de tres velas que deja hueco entre la primera y tercera. Los traders ICT los usan como zonas de entrada de alta probabilidad.',
       de: 'FVGs entstehen, wenn ein Drei-Kerzen-Muster eine Lücke hinterlässt. ICT-Trader nutzen sie als hochwahrscheinliche Eintrittszonen.',
+    },
+    category: CAT_STRUCTURE,
+    quiz: {
+      q: { en: 'What typically happens after a Fair Value Gap forms?', es: '¿Qué pasa típicamente después de que se forma un FVG?', de: 'Was passiert typischerweise nach einer FVG?' },
+      options: [
+        { en: 'Price ignores it and keeps trending', es: 'El precio lo ignora y continúa tendencia', de: 'Der Preis ignoriert sie und trendiert weiter' },
+        { en: 'Price often returns to fill the gap before continuing', es: 'El precio suele volver a rellenarla antes de continuar', de: 'Der Preis kehrt oft zurück, um sie zu füllen' },
+        { en: 'Price consolidates indefinitely inside the gap', es: 'El precio consolida indefinidamente dentro del hueco', de: 'Der Preis konsolidiert unbegrenzt in der Lücke' },
+      ],
+      correct: 1,
+      explanation: { en: 'FVGs act as magnets — price usually revisits them to "fill the imbalance" before resuming the original direction.', es: 'Los FVG actúan como imanes — el precio suele revisitarlos para "rellenar el desequilibrio" antes de retomar la dirección original.', de: 'FVGs wirken als Magneten — der Preis besucht sie meist erneut, um das "Ungleichgewicht zu füllen".' },
     },
   },
   {
@@ -58,6 +85,17 @@ export const GLOSSARY = [
       es: 'Tras el desplazamiento, busca el FVG que deja: actuará como soporte o resistencia futura.',
       de: 'Nach einem Displacement suche die hinterlassene FVG als zukünftige Unterstützung/Widerstand.',
     },
+    category: CAT_STRUCTURE,
+    quiz: {
+      q: { en: 'What does Displacement indicate?', es: '¿Qué indica el Desplazamiento?', de: 'Was zeigt Displacement an?' },
+      options: [
+        { en: 'A low-volume drift with no clear direction', es: 'Una deriva de bajo volumen sin dirección clara', de: 'Eine Drift mit niedrigem Volumen ohne klare Richtung' },
+        { en: 'Strong institutional money entering the market aggressively', es: 'Dinero institucional fuerte entrando al mercado agresivamente', de: 'Starkes institutionelles Geld, das aggressiv in den Markt eintritt' },
+        { en: 'A period of sideways price consolidation', es: 'Un período de consolidación lateral del precio', de: 'Eine Seitwärtskonsolidierung des Preises' },
+      ],
+      correct: 1,
+      explanation: { en: 'Displacement — large, fast candles — signals that significant institutional capital entered. The FVG it leaves behind is a high-probability entry zone.', es: 'El desplazamiento — velas grandes y rápidas — señala que entró capital institucional significativo. El FVG que deja es una zona de entrada de alta probabilidad.', de: 'Displacement — große, schnelle Kerzen — signalisiert bedeutendes institutionelles Kapital. Die hinterlassene FVG ist eine hochwahrscheinliche Einstiegszone.' },
+    },
   },
   {
     chartId: 'mss',
@@ -77,6 +115,17 @@ export const GLOSSARY = [
       en: 'A MSS is often the first sign of a new trend. Combine with premium/discount zones for higher probability.',
       es: 'El MSS suele ser la primera señal de nueva tendencia. Combínalo con zonas premium/descuento.',
       de: 'Ein MSS ist oft das erste Zeichen eines neuen Trends. Kombiniere es mit Premium/Discount-Zonen.',
+    },
+    category: CAT_STRUCTURE,
+    quiz: {
+      q: { en: 'When does a Market Structure Shift (MSS) occur?', es: '¿Cuándo ocurre un Cambio de Estructura (MSS)?', de: 'Wann tritt ein Marktstrukturwechsel (MSS) auf?' },
+      options: [
+        { en: 'When trading volume reaches an all-time high', es: 'Cuando el volumen de trading alcanza un máximo histórico', de: 'Wenn das Handelsvolumen ein Allzeithoch erreicht' },
+        { en: 'When price breaks an important high or low, signaling a potential reversal', es: 'Cuando el precio rompe un máximo o mínimo importante, señalando posible reversión', de: 'Wenn der Preis ein wichtiges Hoch oder Tief bricht und eine Umkehr signalisiert' },
+        { en: 'When two moving averages cross each other', es: 'Cuando dos medias móviles se cruzan', de: 'Wenn zwei gleitende Durchschnitte sich kreuzen' },
+      ],
+      correct: 1,
+      explanation: { en: 'An MSS is the first sign of a trend change — price breaking a key structure level against the existing trend.', es: 'Un MSS es la primera señal de cambio de tendencia — el precio rompe un nivel de estructura clave contra la tendencia existente.', de: 'Ein MSS ist das erste Zeichen eines Trendwechsels — der Preis bricht ein wichtiges Strukturniveau gegen den bestehenden Trend.' },
     },
   },
   {
@@ -98,6 +147,17 @@ export const GLOSSARY = [
       de: 'Order Blocks zeigen, wo Institutionen ihre Orders platzierten. Restaufträge ziehen den Preis zurück.',
     },
     chartId: 'order_block',
+    category: CAT_STRUCTURE,
+    quiz: {
+      q: { en: 'What is an Order Block?', es: '¿Qué es un Bloque de Órdenes?', de: 'Was ist ein Order Block?' },
+      options: [
+        { en: 'The last candle before a strong institutional move', es: 'La última vela antes de un movimiento institucional fuerte', de: 'Die letzte Kerze vor einer starken institutionellen Bewegung' },
+        { en: 'The highest volume candle in a session', es: 'La vela de mayor volumen en una sesión', de: 'Die Kerze mit dem höchsten Volumen in einer Sitzung' },
+        { en: 'A support/resistance zone formed by retail traders', es: 'Una zona de soporte/resistencia formada por traders retail', de: 'Eine von Retail-Tradern gebildete Support/Resistance-Zone' },
+      ],
+      correct: 0,
+      explanation: { en: 'Order blocks mark where institutions placed large orders. Residual orders remain there, pulling price back for a reaction.', es: 'Los bloques de órdenes marcan donde los institucionales colocaron grandes órdenes. Las órdenes residuales atraen de vuelta al precio.', de: 'Order Blocks markieren, wo Institutionen große Orders platzierten. Restaufträge dort ziehen den Preis zurück.' },
+    },
   },
   {
     word: { en: 'Daily Bias', es: 'Sesgo Diario', de: 'Tagesbias' },
@@ -118,6 +178,17 @@ export const GLOSSARY = [
       de: 'Lege den Tagesbias fest durch Analyse der Vortages-Preisentwicklung, Schlüsselniveaus und Wirtschaftsereignisse.',
     },
     chartId: 'daily_bias',
+    category: CAT_ENTRIES,
+    quiz: {
+      q: { en: 'What is Daily Bias used for?', es: '¿Para qué se usa el Sesgo Diario?', de: 'Wofür wird der Tagesbias verwendet?' },
+      options: [
+        { en: 'To decide which assets to include in your portfolio', es: 'Para decidir qué activos incluir en el portfolio', de: 'Um zu entscheiden, welche Assets ins Portfolio gehören' },
+        { en: 'To trade only in the direction of the main daily trend', es: 'Para operar solo a favor de la tendencia principal diaria', de: 'Um nur in Richtung des Haupttagestrends zu handeln' },
+        { en: 'To set fixed profit targets for the week', es: 'Para establecer objetivos de beneficio fijos para la semana', de: 'Um feste Gewinnziele für die Woche festzulegen' },
+      ],
+      correct: 1,
+      explanation: { en: 'Daily bias filters setups — if bias is bullish, only take long setups; if bearish, only short. It dramatically improves trade quality.', es: 'El sesgo diario filtra setups — si es alcista, solo largos; si es bajista, solo cortos. Mejora drásticamente la calidad de los trades.', de: 'Tagesbias filtert Setups — bei bullischem Bias nur Long-Setups; bei bärischem nur Short. Verbessert die Trade-Qualität drastisch.' },
+    },
   },
   {
     word: { en: 'Premium & Discount', es: 'Premium y Descuento', de: 'Premium & Discount' },
@@ -128,6 +199,16 @@ export const GLOSSARY = [
     },
     emoji: '💹',
     chartId: 'premium_discount',
+    quiz: {
+      q: { en: 'According to Premium & Discount, where should you ideally buy?', es: 'Según Premium y Descuento, ¿dónde deberías comprar idealmente?', de: 'Wo solltest du laut Premium & Discount idealerweise kaufen?' },
+      options: [
+        { en: 'In premium zones above the 50% midpoint', es: 'En zonas premium por encima del 50%', de: 'In Premium-Zonen über dem 50%-Mittelpunkt' },
+        { en: 'In discount zones below the 50% midpoint', es: 'En zonas de descuento por debajo del 50%', de: 'In Discount-Zonen unter dem 50%-Mittelpunkt' },
+        { en: 'Exactly at the 50% midpoint', es: 'Exactamente en el 50%', de: 'Exakt am 50%-Mittelpunkt' },
+      ],
+      correct: 1,
+      explanation: { en: 'Smart money buys cheap (discount, below 50%) and sells expensive (premium, above 50%). This is the core premise of ICT\'s pricing model.', es: 'El dinero inteligente compra barato (descuento, bajo 50%) y vende caro (premium, sobre 50%). Esta es la premisa central del modelo de precios de ICT.', de: 'Smart Money kauft günstig (Discount, unter 50%) und verkauft teuer (Premium, über 50%). Das ist das Kernprinzip von ICTs Preismodell.' },
+    },
     example: {
       en: 'Waiting for price to return to the discount zone before entering long.',
       es: 'Esperar que el precio vuelva a la zona de descuento antes de entrar largo.',
@@ -138,6 +219,7 @@ export const GLOSSARY = [
       es: 'Premium está por encima del 50% de Fibonacci del rango; Descuento está por debajo. Los institucionales prefieren comprar barato y vender caro.',
       de: 'Premium liegt über dem 50%-Fibonacci-Mittelpunkt; Discount darunter.',
     },
+    category: CAT_ENTRIES,
   },
   {
     word: { en: 'Buy-Side Liquidity', es: 'Liquidez Compradora (BSL)', de: 'Kaufseitige Liquidität (BSL)' },
@@ -148,6 +230,16 @@ export const GLOSSARY = [
     },
     emoji: '⬆️',
     chartId: 'buyside_liquidity',
+    quiz: {
+      q: { en: 'Where is buy-side liquidity (BSL) typically found?', es: '¿Dónde se encuentra típicamente la liquidez compradora (BSL)?', de: 'Wo befindet sich kaufseitige Liquidität (BSL) typischerweise?' },
+      options: [
+        { en: 'Below swing lows where sell stops cluster', es: 'Bajo mínimos donde se agrupan stops de venta', de: 'Unter Swing-Tiefs, wo Verkaufs-Stops clustern' },
+        { en: 'Above swing highs where buy stops cluster', es: 'Sobre máximos donde se agrupan stops de compra', de: 'Über Swing-Hochs, wo Kauf-Stops clustern' },
+        { en: 'At the daily open price', es: 'En el precio de apertura diaria', de: 'Am täglichen Eröffnungskurs' },
+      ],
+      correct: 1,
+      explanation: { en: 'BSL sits above swing highs — it\'s the stops of short sellers and buy-stop orders from breakout traders. Smart money sweeps up there to fill its own sell orders.', es: 'La BSL se sitúa sobre los máximos — son los stops de los vendedores cortos y órdenes de compra de traders de ruptura. El dinero inteligente los barre para llenar sus propias órdenes de venta.', de: 'BSL sitzt über Swing-Hochs — das sind Stops von Short-Sellern und Buy-Stop-Orders. Smart Money sweept dorthin, um eigene Verkaufsorders zu füllen.' },
+    },
     example: {
       en: 'Price swept BSL above last week\'s high before reversing 3%.',
       es: 'El precio barrió la BSL sobre el máximo semanal antes de revertirse un 3%.',
@@ -158,6 +250,7 @@ export const GLOSSARY = [
       es: 'La BSL la crean los stops de vendedores cortos y las órdenes de compra de traders de ruptura. El dinero inteligente caza esa liquidez.',
       de: 'BSL entsteht durch Stops von Short-Sellern und Buy-Stop-Orders von Breakout-Tradern.',
     },
+    category: CAT_LIQUIDITY,
   },
   {
     word: { en: 'Sell-Side Liquidity', es: 'Liquidez Vendedora (SSL)', de: 'Verkaufsseitige Liquidität (SSL)' },
@@ -168,6 +261,16 @@ export const GLOSSARY = [
     },
     emoji: '⬇️',
     chartId: 'sellside_liquidity',
+    quiz: {
+      q: { en: 'Sell-side liquidity (SSL) is typically found...', es: 'La liquidez vendedora (SSL) se encuentra típicamente...', de: 'Verkaufsseitige Liquidität (SSL) findet sich typischerweise...' },
+      options: [
+        { en: 'Above swing highs', es: 'Sobre los máximos de swing', de: 'Über Swing-Hochs' },
+        { en: 'Below swing lows where sell stops accumulate', es: 'Bajo mínimos donde se acumulan stops de venta', de: 'Unter Swing-Tiefs, wo Verkaufs-Stops akkumulieren' },
+        { en: 'At the previous day\'s close', es: 'Al cierre del día anterior', de: 'Beim Vortagsschlusskurs' },
+      ],
+      correct: 1,
+      explanation: { en: 'SSL pools below key lows include stops from long traders. Smart money drives price down to collect that sell-side liquidity before reversing up.', es: 'Los pools de SSL incluyen stops de traders largos. El dinero inteligente baja el precio para recoger esa liquidez vendedora antes de revertir al alza.', de: 'SSL-Pools unter Tiefs umfassen Stops von Long-Tradern. Smart Money drückt den Preis dorthin, um sie zu sammeln, bevor er umkehrt.' },
+    },
     example: {
       en: 'After sweeping SSL below the daily low, price reversed and gained 2%.',
       es: 'Tras barrer la SSL bajo el mínimo diario, el precio revirtió y ganó un 2%.',
@@ -178,6 +281,7 @@ export const GLOSSARY = [
       es: 'Los pools de SSL incluyen stops de traders largos y stops trailing. Son imanes para el precio en cacerías bajistas.',
       de: 'SSL-Pools umfassen Stops von Long-Tradern und Trailing-Stops.',
     },
+    category: CAT_LIQUIDITY,
   },
   {
     word: { en: 'Break of Structure', es: 'Ruptura de Estructura (BOS)', de: 'Strukturbruch (BOS)' },
@@ -198,6 +302,17 @@ export const GLOSSARY = [
       de: 'BOS folgt dem Trend (Fortsetzung); CHoCH geht dagegen (Umkehr).',
     },
     chartId: 'bos',
+    category: CAT_STRUCTURE,
+    quiz: {
+      q: { en: 'A Break of Structure (BOS) confirms...', es: 'Una Ruptura de Estructura (BOS) confirma...', de: 'Ein Strukturbruch (BOS) bestätigt...' },
+      options: [
+        { en: 'A trend reversal', es: 'Una reversión de tendencia', de: 'Eine Trendumkehr' },
+        { en: 'The continuation of the existing trend', es: 'La continuación de la tendencia existente', de: 'Die Fortsetzung des bestehenden Trends' },
+        { en: 'A period of increasing volatility', es: 'Un período de volatilidad creciente', de: 'Eine Periode steigender Volatilität' },
+      ],
+      correct: 1,
+      explanation: { en: 'BOS is a trend-following signal — in an uptrend, each BOS (breaking a previous high) confirms bulls remain in control. CHoCH is the reversal signal.', es: 'BOS es una señal de seguimiento de tendencia — en alcista, cada BOS confirma que los alcistas mandan. CHoCH es la señal de reversión.', de: 'BOS ist ein trendfolgendes Signal — im Aufwärtstrend bestätigt jedes BOS, dass die Bullen die Kontrolle behalten.' },
+    },
   },
   {
     word: { en: 'Liquidity Sweep', es: 'Barrido de Liquidez', de: 'Liquiditäts-Sweep' },
@@ -218,6 +333,17 @@ export const GLOSSARY = [
       de: 'Nach einem Sweep warte auf Bestätigung der Umkehr vor dem Einstieg in die entgegengesetzte Richtung.',
     },
     chartId: 'liquidity_sweep',
+    category: CAT_LIQUIDITY,
+    quiz: {
+      q: { en: 'What is a Liquidity Sweep?', es: '¿Qué es un Barrido de Liquidez?', de: 'Was ist ein Liquiditäts-Sweep?' },
+      options: [
+        { en: 'A gradual accumulation of positions over time', es: 'Una acumulación gradual de posiciones a lo largo del tiempo', de: 'Eine schrittweise Akkumulation von Positionen' },
+        { en: 'A sharp move that triggers stop orders then reverses', es: 'Un movimiento brusco que activa stops y luego revierte', de: 'Eine scharfe Bewegung, die Stops auslöst und dann umkehrt' },
+        { en: 'A horizontal price range with no direction', es: 'Un rango de precio horizontal sin dirección', de: 'Eine horizontale Preisspanne ohne Richtung' },
+      ],
+      correct: 1,
+      explanation: { en: 'A sweep breaks a key level just enough to trigger stop orders, then price reverses — the "real" move happens in the opposite direction.', es: 'Un barrido rompe un nivel clave lo suficiente para activar stops, luego el precio revierte — el movimiento "real" ocurre en dirección opuesta.', de: 'Ein Sweep bricht ein Schlüsselniveau gerade genug, um Stops auszulösen, dann kehrt der Preis um — die "echte" Bewegung geht entgegen.' },
+    },
   },
   {
     word: { en: 'Change of Character', es: 'Cambio de Carácter (CHoCH)', de: 'Charakterwechsel (CHoCH)' },
@@ -238,6 +364,17 @@ export const GLOSSARY = [
       de: 'Ein CHoCH in einem niedrigeren Zeitrahmen in einer Premium/Discount-Zone ist ein starkes Einstiegssignal.',
     },
     chartId: 'choch',
+    category: CAT_STRUCTURE,
+    quiz: {
+      q: { en: 'How does CHoCH differ from BOS?', es: '¿En qué se diferencia el CHoCH del BOS?', de: 'Wie unterscheidet sich CHoCH von BOS?' },
+      options: [
+        { en: 'CHoCH signals trend continuation; BOS signals reversal', es: 'CHoCH señala continuación; BOS señala reversión', de: 'CHoCH signalisiert Trendfortsetzung; BOS signalisiert Umkehr' },
+        { en: 'CHoCH signals a potential reversal; BOS signals continuation', es: 'CHoCH señala posible reversión; BOS señala continuación', de: 'CHoCH signalisiert eine mögliche Umkehr; BOS Fortsetzung' },
+        { en: 'They are identical concepts with different names', es: 'Son conceptos idénticos con nombres diferentes', de: 'Sie sind identische Konzepte mit verschiedenen Namen' },
+      ],
+      correct: 1,
+      explanation: { en: 'BOS breaks structure WITH the trend (continuation). CHoCH breaks structure AGAINST the trend — it\'s the first warning of a reversal.', es: 'BOS rompe estructura A FAVOR de la tendencia (continuación). CHoCH rompe CONTRA la tendencia — es la primera señal de reversión.', de: 'BOS bricht Struktur MIT dem Trend (Fortsetzung). CHoCH bricht GEGEN den Trend — es ist die erste Warnung einer Umkehr.' },
+    },
   },
   {
     word: { en: 'OTE (Optimal Trade Entry)', es: 'OTE (Entrada Óptima)', de: 'OTE (Optimaler Einstieg)' },
@@ -258,6 +395,17 @@ export const GLOSSARY = [
       de: 'ICTs OTE-Zone ist das 0,62–0,79 Fibonacci-Retracement eines Swings.',
     },
     chartId: 'ote',
+    category: CAT_ENTRIES,
+    quiz: {
+      q: { en: 'At which Fibonacci zone is the OTE typically found?', es: '¿En qué zona Fibonacci se encuentra típicamente el OTE?', de: 'In welcher Fibonacci-Zone liegt das OTE typischerweise?' },
+      options: [
+        { en: '23.6%–38.2%', es: '23.6%–38.2%', de: '23,6%–38,2%' },
+        { en: '61.8%–79%', es: '61.8%–79%', de: '61,8%–79%' },
+        { en: '100% (full retracement)', es: '100% (retroceso completo)', de: '100% (vollständige Korrektur)' },
+      ],
+      correct: 1,
+      explanation: { en: 'ICT\'s OTE zone is the 0.618–0.79 Fibonacci retracement of a displacement swing. It\'s the "optimal" price to enter after a displacement confirms the new direction.', es: 'La zona OTE de ICT es el retroceso Fibonacci 0.618–0.79 de un swing de desplazamiento. Es el precio "óptimo" para entrar tras un desplazamiento.', de: 'ICTs OTE-Zone ist das 0,618–0,79 Fibonacci-Retracement eines Displacement-Swings. Der "optimale" Einstiegspreis nach einem Displacement.' },
+    },
   },
   {
     word: { en: 'Smart Money Concept', es: 'Concepto de Dinero Inteligente', de: 'Smart Money Konzept' },
@@ -278,6 +426,17 @@ export const GLOSSARY = [
       de: 'Smart Money umfasst Zentralbanken, Hedge-Fonds und Market Maker. Order Blocks, FVGs und Sweeps sind ihre Fußabdrücke.',
     },
     chartId: 'smart_money',
+    category: CAT_STRUCTURE,
+    quiz: {
+      q: { en: 'What do Smart Money Concept traders primarily analyze?', es: '¿Qué analizan principalmente los traders de Smart Money Concept?', de: 'Was analysieren SMC-Trader hauptsächlich?' },
+      options: [
+        { en: 'Technical indicators like MACD and RSI crossovers', es: 'Indicadores técnicos como cruces de MACD y RSI', de: 'Technische Indikatoren wie MACD und RSI-Kreuzungen' },
+        { en: 'Price inefficiencies created by institutional order flow', es: 'Ineficiencias de precio creadas por el flujo de órdenes institucional', de: 'Preisineffizienzen durch institutionellen Orderfluss' },
+        { en: 'News events and company earnings reports', es: 'Eventos de noticias e informes de beneficios', de: 'Nachrichtenereignisse und Unternehmensberichte' },
+      ],
+      correct: 1,
+      explanation: { en: 'SMC follows the institutional footprints: order blocks, FVGs, liquidity sweeps. The goal is to trade alongside smart money, not against it.', es: 'SMC sigue las huellas institucionales: bloques de órdenes, FVG, barridos. El objetivo es operar junto al dinero inteligente, no contra él.', de: 'SMC folgt den institutionellen Fußabdrücken: Order Blocks, FVGs, Sweeps. Ziel ist es, gemeinsam mit Smart Money zu handeln.' },
+    },
   },
   {
     word: { en: 'Kill Zones', es: 'Zonas de Caza (Kill Zones)', de: 'Kill Zones' },
@@ -298,6 +457,17 @@ export const GLOSSARY = [
       de: 'Haupt-Kill-Zones: London Open (2–5 Uhr EST), NY Open (7–10 Uhr EST), NY PM (13:30–16 Uhr EST).',
     },
     chartId: 'kill_zones',
+    category: CAT_ENTRIES,
+    quiz: {
+      q: { en: 'Why are Kill Zones important for traders?', es: '¿Por qué son importantes las Kill Zones para los traders?', de: 'Warum sind Kill Zones für Trader wichtig?' },
+      options: [
+        { en: 'They are periods when trading platforms go offline', es: 'Son períodos en los que las plataformas dejan de funcionar', de: 'Sie sind Zeiten, in denen Handelsplattformen offline gehen' },
+        { en: 'Price tends to make strong directional moves as major sessions open', es: 'El precio tiende a hacer movimientos fuertes cuando abren las sesiones principales', de: 'Der Preis macht starke Richtungsbewegungen bei Öffnung großer Sessions' },
+        { en: 'They signal the safest times to hold overnight positions', es: 'Señalan los momentos más seguros para mantener posiciones nocturnas', de: 'Sie signalisieren die sichersten Zeiten für Overnight-Positionen' },
+      ],
+      correct: 1,
+      explanation: { en: 'Kill Zones (London open 2–5 AM, NY open 7–10 AM EST) see the most institutional activity — highest volume, biggest moves, best setups.', es: 'Las Kill Zones (apertura Londres 2–5h, apertura NY 7–10h EST) tienen la mayor actividad institucional — más volumen, mayores movimientos, mejores setups.', de: 'Kill Zones (London Open 2–5 Uhr, NY Open 7–10 Uhr EST) sehen die meiste institutionelle Aktivität — höchstes Volumen, größte Bewegungen.' },
+    },
   },
   {
     word: { en: 'Support', es: 'Soporte', de: 'Unterstützung' },
@@ -318,6 +488,17 @@ export const GLOSSARY = [
       de: 'Unterstützungsniveaus sind oft frühere Widerstände. Je öfter getestet ohne zu brechen, desto stärker.',
     },
     chartId: 'support',
+    category: CAT_STRUCTURE,
+    quiz: {
+      q: { en: 'What is a Support level?', es: '¿Qué es un nivel de Soporte?', de: 'Was ist ein Unterstützungsniveau?' },
+      options: [
+        { en: 'A price zone where selling pressure increases and price falls further', es: 'Una zona donde la presión vendedora aumenta y el precio cae más', de: 'Eine Zone, wo Verkaufsdruck zunimmt und der Preis weiter fällt' },
+        { en: 'A price zone where buyers overcame sellers, acting as a floor', es: 'Una zona donde los compradores vencieron a los vendedores, actuando como suelo', de: 'Eine Zone, wo Käufer Verkäufer überwanden — wirkt als Boden' },
+        { en: 'The highest price reached in a trading session', es: 'El precio más alto alcanzado en una sesión', de: 'Der höchste Preis in einer Handelssitzung' },
+      ],
+      correct: 1,
+      explanation: { en: 'Support is where buyers previously stepped in and overwhelmed sellers. Price tends to react there again on retests.', es: 'El soporte es donde los compradores entraron y superaron a los vendedores. El precio tiende a reaccionar ahí en los retests.', de: 'Support ist, wo Käufer Verkäufer überwältigten. Der Preis reagiert dort bei Retests erneut.' },
+    },
   },
   {
     word: { en: 'Resistance', es: 'Resistencia', de: 'Widerstand' },
@@ -338,6 +519,17 @@ export const GLOSSARY = [
       de: 'Widerstand wird zur Unterstützung, wenn er gebrochen wird — bekannt als "Rollentausch."',
     },
     chartId: 'resistance',
+    category: CAT_STRUCTURE,
+    quiz: {
+      q: { en: 'What happens at a Resistance level?', es: '¿Qué ocurre en un nivel de Resistencia?', de: 'Was passiert an einem Widerstandsniveau?' },
+      options: [
+        { en: 'Sellers tend to emerge and cap further upside', es: 'Los vendedores suelen aparecer y limitan las subidas', de: 'Verkäufer erscheinen tendenziell und begrenzen weiteren Anstieg' },
+        { en: 'Buyers emerge strongly and push price higher', es: 'Los compradores aparecen con fuerza y suben el precio', de: 'Käufer erscheinen stark und treiben den Preis höher' },
+        { en: 'Trading volume drops to near zero', es: 'El volumen de trading cae casi a cero', de: 'Das Handelsvolumen fällt auf nahe null' },
+      ],
+      correct: 0,
+      explanation: { en: 'Resistance is a ceiling where sellers overwhelm buyers. Once broken, it often flips to become support — this is "role reversal."', es: 'La resistencia es un techo donde los vendedores superan a los compradores. Una vez rota, se convierte en soporte — "cambio de rol".', de: 'Widerstand ist eine Decke, wo Verkäufer Käufer überwältigen. Einmal gebrochen, wird er oft zur Unterstützung — "Rollentausch."' },
+    },
   },
   {
     chartId: 'trend',
@@ -357,6 +549,17 @@ export const GLOSSARY = [
       en: '"The trend is your friend — until it ends." Trading in the direction of the trend dramatically increases the probability of success.',
       es: '"La tendencia es tu amiga — hasta que termina." Operar en su dirección aumenta drásticamente la probabilidad de éxito.',
       de: '"Der Trend ist dein Freund — bis er endet." In Trendrichtung zu handeln erhöht die Erfolgswahrscheinlichkeit drastisch.',
+    },
+    category: CAT_STRUCTURE,
+    quiz: {
+      q: { en: 'An uptrend is characterized by...', es: 'Una tendencia alcista se caracteriza por...', de: 'Ein Aufwärtstrend zeichnet sich aus durch...' },
+      options: [
+        { en: 'Lower highs and lower lows', es: 'Máximos y mínimos decrecientes', de: 'Niedrigere Hochs und niedrigere Tiefs' },
+        { en: 'Higher highs and higher lows', es: 'Máximos y mínimos crecientes', de: 'Höhere Hochs und höhere Tiefs' },
+        { en: 'Equal highs and equal lows', es: 'Máximos y mínimos iguales', de: 'Gleiche Hochs und gleiche Tiefs' },
+      ],
+      correct: 1,
+      explanation: { en: 'An uptrend = higher highs and higher lows. Each swing high exceeds the last, and each swing low is higher than the previous. The reverse is true for downtrends.', es: 'Tendencia alcista = máximos y mínimos crecientes. Cada máximo supera al anterior y cada mínimo es mayor que el previo. Lo inverso aplica para bajistas.', de: 'Aufwärtstrend = höhere Hochs und höhere Tiefs. Jedes Swing-Hoch übertrifft das letzte; jedes Swing-Tief ist höher als das vorherige.' },
     },
   },
   {
@@ -378,6 +581,17 @@ export const GLOSSARY = [
       de: 'Typen: Standard, Libelle (langer unterer Docht = bullisch), Grabstein (langer oberer Docht = bärisch), langbeinig (extreme Unentschlossenheit).',
     },
     chartId: 'doji',
+    category: CAT_ENTRIES,
+    quiz: {
+      q: { en: 'What does a Doji candle indicate?', es: '¿Qué indica una vela Doji?', de: 'Was zeigt eine Doji-Kerze an?' },
+      options: [
+        { en: 'A strong bullish impulse with high volume', es: 'Un fuerte impulso alcista con alto volumen', de: 'Ein starker bullischer Impuls mit hohem Volumen' },
+        { en: 'Indecision between buyers and sellers', es: 'Indecisión entre compradores y vendedores', de: 'Unentschlossenheit zwischen Käufern und Verkäufern' },
+        { en: 'A confirmed reversal signal on its own', es: 'Una señal de reversión confirmada por sí sola', de: 'Ein bestätigtes Umkehrsignal für sich allein' },
+      ],
+      correct: 1,
+      explanation: { en: 'A Doji shows the market opened and closed at nearly the same price — buyers and sellers battled to a draw. It needs context (trend, key level) to be meaningful.', es: 'Un Doji muestra que el mercado abrió y cerró casi al mismo precio — compradores y vendedores empataron. Necesita contexto para ser significativo.', de: 'Ein Doji zeigt, dass Markt bei fast gleichem Preis öffnete und schloss — Käufer und Verkäufer unentschieden. Kontext ist entscheidend.' },
+    },
   },
   {
     chartId: 'rsi',
@@ -397,6 +611,17 @@ export const GLOSSARY = [
       en: 'RSI divergence: price makes new highs but RSI makes lower highs (bearish), or price makes new lows but RSI makes higher lows (bullish). Often precedes major reversals.',
       es: 'Divergencia RSI: precio hace nuevos máximos pero RSI hace máximos menores (bajista), o precio hace nuevos mínimos pero RSI hace mínimos mayores (alcista).',
       de: 'RSI-Divergenz: Preis macht neue Hochs aber RSI macht niedrigere Hochs (bärisch), oder umgekehrt (bullisch).',
+    },
+    category: CAT_ENTRIES,
+    quiz: {
+      q: { en: 'RSI readings above 70 typically indicate...', es: 'Lecturas del RSI por encima de 70 indican típicamente...', de: 'RSI-Werte über 70 deuten typischerweise auf... hin' },
+      options: [
+        { en: 'Oversold conditions — price may bounce up', es: 'Condiciones de sobreventa — el precio puede rebotar', de: 'Überverkaufte Bedingungen — Preis könnte steigen' },
+        { en: 'Overbought conditions — price may face resistance', es: 'Condiciones de sobrecompra — el precio puede encontrar resistencia', de: 'Überkaufte Bedingungen — Preis könnte Widerstand treffen' },
+        { en: 'A strong trend continuation signal', es: 'Una señal fuerte de continuación de tendencia', de: 'Ein starkes Trendfortsetzungssignal' },
+      ],
+      correct: 1,
+      explanation: { en: 'RSI > 70 = overbought; RSI < 30 = oversold. But overbought doesn\'t always mean sell — in strong trends price can stay overbought for extended periods.', es: 'RSI > 70 = sobrecompra; RSI < 30 = sobreventa. Pero sobrecompra no siempre significa vender — en tendencias fuertes puede permanecer ahí mucho tiempo.', de: 'RSI > 70 = überkauft; RSI < 30 = überverkauft. Aber überkauft bedeutet nicht immer verkaufen — in starken Trends kann es lange so bleiben.' },
     },
   },
   {
@@ -418,6 +643,17 @@ export const GLOSSARY = [
       es: 'MACD = 12-EMA menos 26-EMA. Señal = 9-EMA del MACD. Histograma = diferencia. Cruce por encima = alcista; por debajo = bajista.',
       de: 'MACD = 12-EMA minus 26-EMA. Signallinie = 9-EMA. Histogramm = Differenz. Kreuzung über Signal = bullisch; darunter = bärisch.',
     },
+    category: CAT_ENTRIES,
+    quiz: {
+      q: { en: 'A MACD bullish crossover occurs when...', es: 'Un cruce alcista del MACD ocurre cuando...', de: 'Eine bullische MACD-Kreuzung tritt auf, wenn...' },
+      options: [
+        { en: 'The MACD line crosses above the signal line', es: 'La línea MACD cruza por encima de la línea de señal', de: 'Die MACD-Linie die Signallinie nach oben kreuzt' },
+        { en: 'The MACD line crosses below the signal line', es: 'La línea MACD cruza por debajo de la línea de señal', de: 'Die MACD-Linie die Signallinie nach unten kreuzt' },
+        { en: 'The histogram reaches exactly zero', es: 'El histograma llega exactamente a cero', de: 'Das Histogramm genau null erreicht' },
+      ],
+      correct: 0,
+      explanation: { en: 'Bullish crossover: MACD line goes above the signal line. Bearish crossover: MACD dips below signal. These crossovers are basic momentum signals.', es: 'Cruce alcista: línea MACD supera a la señal. Cruce bajista: MACD cae bajo la señal. Son señales básicas de momentum.', de: 'Bullische Kreuzung: MACD-Linie geht über Signallinie. Bärische: MACD fällt darunter. Grundlegende Momentum-Signale.' },
+    },
   },
   {
     chartId: 'volume',
@@ -437,6 +673,17 @@ export const GLOSSARY = [
       en: 'Volume precedes price. Rising price on decreasing volume signals weakness. Falling price on decreasing volume signals the downmove is losing steam.',
       es: 'El volumen precede al precio. Precio subiendo con volumen decreciente señala debilidad. Precio cayendo con volumen decreciente indica que la bajada pierde fuerza.',
       de: 'Volumen geht dem Preis voraus. Steigender Preis bei sinkendem Volumen signalisiert Schwäche.',
+    },
+    category: CAT_STRUCTURE,
+    quiz: {
+      q: { en: 'High volume on a price breakout suggests...', es: 'Alto volumen en un breakout de precio sugiere...', de: 'Hohes Volumen bei einem Preisausbruch deutet auf... hin' },
+      options: [
+        { en: 'The breakout is likely a false move', es: 'El breakout es probablemente un movimiento falso', de: 'Der Ausbruch ist wahrscheinlich eine Fehlbewegung' },
+        { en: 'Strong market participation and conviction behind the move', es: 'Fuerte participación del mercado y convicción detrás del movimiento', de: 'Starke Marktbeteiligung und Überzeugung hinter der Bewegung' },
+        { en: 'Price will immediately reverse after the breakout', es: 'El precio revertirá inmediatamente tras el breakout', de: 'Der Preis wird nach dem Ausbruch sofort umkehren' },
+      ],
+      correct: 1,
+      explanation: { en: 'Volume confirms breakouts — high volume means institutions are participating. Low-volume breakouts are more likely to fail and reverse.', es: 'El volumen confirma los breakouts — alto volumen significa que los institucionales participan. Los breakouts con bajo volumen son más propensos a fallar.', de: 'Volumen bestätigt Ausbrüche — hohes Volumen bedeutet institutionelle Beteiligung. Niedrig-Volumen-Ausbrüche scheitern häufiger.' },
     },
   },
   {
@@ -458,6 +705,17 @@ export const GLOSSARY = [
       es: 'Un spread amplio significa que tu trade empieza con mayor pérdida. Evita operar durante noticias o baja liquidez (sesión asiática, apertura de semana).',
       de: 'Ein breiter Spread bedeutet, dass dein Trade mit einem größeren Verlust beginnt.',
     },
+    category: CAT_MANAGEMENT,
+    quiz: {
+      q: { en: 'What is the Spread in trading?', es: '¿Qué es el Spread en trading?', de: 'Was ist der Spread im Trading?' },
+      options: [
+        { en: 'The distance between support and resistance levels', es: 'La distancia entre niveles de soporte y resistencia', de: 'Der Abstand zwischen Unterstützungs- und Widerstandsniveaus' },
+        { en: 'The difference between the bid (sell) and ask (buy) price', es: 'La diferencia entre el precio bid (venta) y ask (compra)', de: 'Die Differenz zwischen Geld- (Verkauf) und Briefkurs (Kauf)' },
+        { en: 'The average daily price range of a candle', es: 'El rango de precio diario promedio de una vela', de: 'Der durchschnittliche tägliche Preisbereich einer Kerze' },
+      ],
+      correct: 1,
+      explanation: { en: 'The spread is the broker\'s built-in cost. Wide spreads (during news or low liquidity) mean you start the trade in a bigger loss. Always check spreads before entering.', es: 'El spread es el coste implícito del bróker. Spreads amplios (en noticias o baja liquidez) significan empezar el trade con mayor pérdida.', de: 'Der Spread ist die eingebaute Brokergebühr. Breite Spreads (bei News oder niedriger Liquidität) bedeuten einen größeren Anfangsverlust.' },
+    },
   },
   {
     chartId: 'volatility',
@@ -477,6 +735,17 @@ export const GLOSSARY = [
       en: 'VIX measures S&P 500 expected volatility. ATR (Average True Range) measures an asset\'s average daily range. Both help set appropriate stop losses.',
       es: 'El VIX mide la volatilidad esperada del S&P 500. El ATR mide el rango diario promedio. Ambos ayudan a establecer stops adecuados.',
       de: 'VIX misst die erwartete Volatilität des S&P 500. ATR misst den durchschnittlichen Tagesbereich.',
+    },
+    category: CAT_MANAGEMENT,
+    quiz: {
+      q: { en: 'High volatility means...', es: 'Alta volatilidad significa...', de: 'Hohe Volatilität bedeutet...' },
+      options: [
+        { en: 'Price barely moves from day to day', es: 'El precio apenas se mueve de un día a otro', de: 'Der Preis bewegt sich kaum von Tag zu Tag' },
+        { en: 'Price fluctuates significantly over short periods', es: 'El precio fluctúa significativamente en períodos cortos', de: 'Der Preis schwankt stark in kurzen Zeiträumen' },
+        { en: 'Trading volume is at its lowest point', es: 'El volumen de trading está en su punto más bajo', de: 'Das Handelsvolumen ist auf dem niedrigsten Stand' },
+      ],
+      correct: 1,
+      explanation: { en: 'High volatility = big price swings. This means wider stop losses are needed but also bigger profit potential. Use ATR to measure and adjust position sizes accordingly.', es: 'Alta volatilidad = grandes oscilaciones. Significa stops más amplios pero también mayor potencial de beneficio. Usa el ATR para medir y ajustar el tamaño de posición.', de: 'Hohe Volatilität = große Preisschwankungen. Das bedeutet breitere Stops, aber auch mehr Gewinnpotenzial. ATR verwenden zum Messen und Anpassen.' },
     },
   },
   {
@@ -498,6 +767,17 @@ export const GLOSSARY = [
       es: 'Un drawdown del 50% requiere un 100% de ganancia para recuperar. Siempre conoce el drawdown máximo histórico de tu estrategia antes de operar en vivo.',
       de: 'Ein 50%-Drawdown erfordert 100% Gewinn um breakeven zu werden. Kenne immer den historischen Max-Drawdown deiner Strategie.',
     },
+    category: CAT_MANAGEMENT,
+    quiz: {
+      q: { en: 'Drawdown measures...', es: 'El Drawdown mide...', de: 'Drawdown misst...' },
+      options: [
+        { en: 'Total profits generated in a time period', es: 'Los beneficios totales generados en un período', de: 'Gesamtgewinne in einem Zeitraum' },
+        { en: 'The decline from a portfolio peak to its lowest point before recovery', es: 'La caída desde el máximo del portfolio hasta su punto más bajo antes de recuperarse', de: 'Den Rückgang vom Portfolio-Höchststand bis zum Tiefststand vor der Erholung' },
+        { en: 'The number of losing trades in a row', es: 'El número de trades perdedores seguidos', de: 'Die Anzahl aufeinanderfolgender Verlustgeschäfte' },
+      ],
+      correct: 1,
+      explanation: { en: 'Max drawdown is key for evaluating strategy risk. A 50% drawdown needs 100% gain to recover — so smaller drawdowns matter enormously.', es: 'El drawdown máximo es clave para evaluar el riesgo de una estrategia. Un drawdown del 50% necesita un 100% para recuperarse.', de: 'Maximaler Drawdown ist entscheidend zur Strategiebewertung. Ein 50%-Drawdown braucht 100% Gewinn zur Erholung.' },
+    },
   },
   {
     word: { en: 'Rally', es: 'Rally', de: 'Rally' },
@@ -518,6 +798,17 @@ export const GLOSSARY = [
       de: 'Bären-Markt-Rallys ("Toter-Katze-Abpraller") können scharf sein und Short-Seller in die Falle locken.',
     },
     chartId: 'rally',
+    category: CAT_STRUCTURE,
+    quiz: {
+      q: { en: 'A Rally is best described as...', es: 'Un Rally se describe mejor como...', de: 'Ein Rally lässt sich am besten beschreiben als...' },
+      options: [
+        { en: 'A sustained period of declining prices after a high', es: 'Un período sostenido de caída de precios tras un máximo', de: 'Eine anhaltende Periode sinkender Preise nach einem Hoch' },
+        { en: 'A sustained upward price movement following a low or consolidation', es: 'Un movimiento alcista sostenido tras un mínimo o consolidación', de: 'Eine anhaltende Aufwärtsbewegung nach einem Tief oder einer Konsolidierung' },
+        { en: 'A sudden drop in trading volume', es: 'Una caída repentina del volumen de trading', de: 'Ein plötzlicher Einbruch im Handelsvolumen' },
+      ],
+      correct: 1,
+      explanation: { en: 'A rally is a sustained upward price move. Watch for increasing volume to confirm genuineness — bear market rallies (dead cat bounces) happen on declining volume.', es: 'Un rally es un movimiento alcista sostenido. Observa el volumen creciente para confirmar su autenticidad — los rallies en mercado bajista ocurren con volumen decreciente.', de: 'Ein Rally ist eine anhaltende Aufwärtsbewegung. Steigendes Volumen bestätigt die Echtheit — Bären-Rallys passieren bei sinkendem Volumen.' },
+    },
   },
   {
     chartId: 'correction',
@@ -537,6 +828,17 @@ export const GLOSSARY = [
       en: 'Below 10% = pullback; 10–20% = correction; above 20% = bear market. Corrections in healthy uptrends are buying opportunities for trend followers.',
       es: 'Menos del 10% = pullback; 10–20% = corrección; más del 20% = mercado bajista. Las correcciones en alcistas saludables son oportunidades de compra.',
       de: 'Unter 10% = Pullback; 10–20% = Korrektur; über 20% = Bärenmarkt.',
+    },
+    category: CAT_STRUCTURE,
+    quiz: {
+      q: { en: 'A market Correction is typically defined as a decline of...', es: 'Una Corrección de mercado se define típicamente como una caída de...', de: 'Eine Marktkorrektur wird typischerweise definiert als ein Rückgang von...' },
+      options: [
+        { en: 'More than 20% from a recent peak', es: 'Más del 20% desde un máximo reciente', de: 'Mehr als 20% von einem kürzlichen Hoch' },
+        { en: '10%–20% from a recent peak', es: 'Del 10% al 20% desde un máximo reciente', de: '10%–20% von einem kürzlichen Hoch' },
+        { en: 'Less than 5% from a recent peak', es: 'Menos del 5% desde un máximo reciente', de: 'Weniger als 5% von einem kürzlichen Hoch' },
+      ],
+      correct: 1,
+      explanation: { en: 'Correction = 10–20% decline. Under 10% is a pullback; over 20% is a bear market. Corrections are healthy — they reset overbought conditions before the trend resumes.', es: 'Corrección = caída del 10–20%. Menos del 10% es pullback; más del 20% es mercado bajista. Las correcciones son saludables — reinician condiciones de sobrecompra.', de: 'Korrektur = 10–20% Rückgang. Unter 10% ist ein Pullback; über 20% ist ein Bärenmarkt. Korrekturen sind gesund — sie setzen überkaufte Bedingungen zurück.' },
     },
   },
   {
@@ -558,6 +860,17 @@ export const GLOSSARY = [
       es: '"Bull" viene de cómo ataca un toro — empujando sus cuernos hacia arriba. Se alimenta de ganancias sólidas, bajo desempleo y apetito por el riesgo.',
       de: '"Bulle" kommt vom Angriff eines Bullen — Hörner nach oben stoßend.',
     },
+    category: CAT_STRUCTURE,
+    quiz: {
+      q: { en: 'A Bull Market is typically characterized by...', es: 'Un Mercado Alcista se caracteriza típicamente por...', de: 'Ein Bullenmarkt zeichnet sich typischerweise aus durch...' },
+      options: [
+        { en: 'Rising prices and optimistic investor sentiment', es: 'Subida de precios y sentimiento inversor optimista', de: 'Steigende Preise und optimistische Anlegerstimmung' },
+        { en: 'Falling prices and widespread pessimism', es: 'Caída de precios y pesimismo generalizado', de: 'Fallende Preise und weitverbreiteter Pessimismus' },
+        { en: 'Stagnant prices with no clear direction', es: 'Precios estancados sin dirección clara', de: 'Stagnante Preise ohne klare Richtung' },
+      ],
+      correct: 0,
+      explanation: { en: 'A bull market is defined as a 20%+ rise from recent lows, driven by strong earnings, low unemployment, and positive sentiment. The 2009–2020 US bull market lasted over 10 years.', es: 'Un mercado alcista se define como una subida del 20%+ desde mínimos recientes, impulsado por beneficios sólidos y optimismo. El mercado alcista de 2009–2020 duró más de 10 años.', de: 'Ein Bullenmarkt ist ein 20%+ Anstieg von letzten Tiefs, getrieben von starken Erträgen und Optimismus. Der US-Bullenmarkt 2009–2020 dauerte über 10 Jahre.' },
+    },
   },
   {
     chartId: 'bear_market',
@@ -577,6 +890,17 @@ export const GLOSSARY = [
       en: 'Bear markets average 9–18 months; bull markets average 4–5 years. Dollar-cost averaging during bear markets can be highly profitable long-term.',
       es: 'Los mercados bajistas duran 9–18 meses de media; los alcistas, 4–5 años. El DCA durante bajistas puede ser muy rentable a largo plazo.',
       de: 'Bärenmärkte dauern durchschnittlich 9–18 Monate; Bullenmärkte 4–5 Jahre.',
+    },
+    category: CAT_STRUCTURE,
+    quiz: {
+      q: { en: 'A Bear Market is usually defined as a decline of at least...', es: 'Un Mercado Bajista se define típicamente como una caída de al menos...', de: 'Ein Bärenmarkt wird typischerweise als Rückgang von mindestens... definiert' },
+      options: [
+        { en: '5% from a recent high', es: 'El 5% desde un máximo reciente', de: '5% von einem kürzlichen Hoch' },
+        { en: '10% from a recent high', es: 'El 10% desde un máximo reciente', de: '10% von einem kürzlichen Hoch' },
+        { en: '20% from a recent high', es: 'El 20% desde un máximo reciente', de: '20% von einem kürzlichen Hoch' },
+      ],
+      correct: 2,
+      explanation: { en: 'The standard definition: 20%+ decline from recent high = bear market. Below 10% = pullback; 10–20% = correction. Bear markets average 9–18 months.', es: 'La definición estándar: caída del 20%+ desde máximos recientes = mercado bajista. Menos del 10% = pullback; 10–20% = corrección. Los bajistas duran 9–18 meses de media.', de: 'Standarddefinition: 20%+ Rückgang von letzten Hochs = Bärenmarkt. Unter 10% = Pullback; 10–20% = Korrektur. Bärenmärkte dauern 9–18 Monate.' },
     },
   },
   {
@@ -598,6 +922,17 @@ export const GLOSSARY = [
       es: 'La proporción áurea (1,618) aparece en la naturaleza y los mercados. El retroceso del 61.8% es el nivel Fibonacci más significativo en trading.',
       de: 'Das Goldene Verhältnis (1,618) erscheint in der Natur und in Märkten. Das 61,8%-Retracement gilt als das bedeutendste Fibonacci-Level.',
     },
+    category: CAT_ENTRIES,
+    quiz: {
+      q: { en: 'Which Fibonacci retracement levels are most commonly used in trading?', es: '¿Qué niveles de retroceso Fibonacci se usan más en trading?', de: 'Welche Fibonacci-Retracement-Level werden am häufigsten im Trading genutzt?' },
+      options: [
+        { en: '10%, 25%, 50%', es: '10%, 25%, 50%', de: '10%, 25%, 50%' },
+        { en: '23.6%, 38.2%, 61.8%', es: '23.6%, 38.2%, 61.8%', de: '23,6%, 38,2%, 61,8%' },
+        { en: '15%, 45%, 75%', es: '15%, 45%, 75%', de: '15%, 45%, 75%' },
+      ],
+      correct: 1,
+      explanation: { en: 'The key Fibonacci levels are 23.6%, 38.2%, 50%, and 61.8%. The 61.8% (Golden Ratio) is considered the most significant — it\'s where the OTE zone sits.', es: 'Los niveles Fibonacci clave son 23.6%, 38.2%, 50% y 61.8%. El 61.8% (Proporción Áurea) es el más significativo — ahí se sitúa la zona OTE.', de: 'Die wichtigsten Fibonacci-Level sind 23,6%, 38,2%, 50% und 61,8%. Das 61,8% (Goldenes Verhältnis) ist das bedeutendste — dort liegt die OTE-Zone.' },
+    },
   },
   {
     chartId: 'moving_average',
@@ -617,6 +952,17 @@ export const GLOSSARY = [
       en: 'SMA (Simple) vs EMA (Exponential): EMAs react faster because they weight recent prices more. The 50/200 MA crossover is called "golden cross" (bullish) or "death cross" (bearish).',
       es: 'SMA (Simple) vs EMA (Exponencial): las EMA reaccionan más rápido. El cruce 50/200 se llama "cruz dorada" (alcista) o "cruz de la muerte" (bajista).',
       de: 'SMA (Einfach) vs EMA (Exponentiell): EMAs reagieren schneller. 50/200 MA-Crossover = "Goldenes Kreuz" (bullisch) oder "Todeskreuz" (bärisch).',
+    },
+    category: CAT_ENTRIES,
+    quiz: {
+      q: { en: 'What does a Moving Average primarily do?', es: '¿Qué hace principalmente una Media Móvil?', de: 'Was macht ein Gleitender Durchschnitt hauptsächlich?' },
+      options: [
+        { en: 'Predicts future price with 100% accuracy', es: 'Predice el precio futuro con 100% de precisión', de: 'Sagt künftige Preise mit 100% Genauigkeit vorher' },
+        { en: 'Smooths price data to identify trend direction and dynamic levels', es: 'Suaviza los datos de precio para identificar tendencia y niveles dinámicos', de: 'Glättet Preisdaten zur Identifikation von Trendrichtung und dynamischen Niveaus' },
+        { en: 'Measures the total volume traded in a session', es: 'Mide el volumen total negociado en una sesión', de: 'Misst das gesamte Handelsvolumen in einer Sitzung' },
+      ],
+      correct: 1,
+      explanation: { en: 'Moving averages smooth noisy price data to reveal the underlying trend. The 50/200 MA crossover (golden/death cross) is one of the most watched signals.', es: 'Las medias móviles suavizan el ruido del precio para revelar la tendencia subyacente. El cruce 50/200 (cruz dorada/muerte) es una de las señales más vigiladas.', de: 'Gleitende Durchschnitte glätten den Preislärm, um den zugrunde liegenden Trend zu zeigen. Der 50/200-MA-Crossover ist eines der meistbeachteten Signale.' },
     },
   },
   {
@@ -638,6 +984,17 @@ export const GLOSSARY = [
       es: 'La divergencia regular señala reversiones; la oculta señala continuaciones. En temporalidades mayores es más poderosa. Espera siempre confirmación del precio.',
       de: 'Reguläre Divergenz signalisiert Umkehrungen; versteckte Divergenz Fortsetzungen.',
     },
+    category: CAT_ENTRIES,
+    quiz: {
+      q: { en: 'Bearish divergence occurs when...', es: 'La divergencia bajista ocurre cuando...', de: 'Bärische Divergenz tritt auf, wenn...' },
+      options: [
+        { en: 'Price makes a lower high while the indicator makes a higher high', es: 'El precio hace un máximo menor mientras el indicador hace un máximo mayor', de: 'Der Preis ein niedrigeres Hoch macht, während der Indikator ein höheres Hoch macht' },
+        { en: 'Price makes a higher high while the indicator makes a lower high', es: 'El precio hace un máximo mayor mientras el indicador hace un máximo menor', de: 'Der Preis ein höheres Hoch macht, während der Indikator ein niedrigeres Hoch macht' },
+        { en: 'Price and the indicator both make higher highs simultaneously', es: 'El precio y el indicador hacen máximos mayores al mismo tiempo', de: 'Preis und Indikator machen gleichzeitig höhere Hochs' },
+      ],
+      correct: 1,
+      explanation: { en: 'Bearish divergence: price reaches a new high but the indicator (RSI, MACD) makes a lower high — momentum is fading even as price climbs. A warning of potential reversal.', es: 'Divergencia bajista: el precio alcanza nuevo máximo pero el indicador hace un máximo menor — el momentum se agota mientras el precio sube. Advertencia de posible reversión.', de: 'Bärische Divergenz: Preis erreicht neues Hoch, aber Indikator macht niedrigeres Hoch — Momentum schwindet trotz steigendem Preis. Warnsignal für potenzielle Umkehr.' },
+    },
   },
   {
     word: { en: 'Breakout', es: 'Ruptura', de: 'Ausbruch' },
@@ -658,6 +1015,17 @@ export const GLOSSARY = [
       de: 'Falsche Ausbrüche (Fakeouts) sind häufig. Warte auf den Kerzenschluss. Ein Retest des gebrochenen Niveaus ist ein sichererer Einstiegspunkt.',
     },
     chartId: 'breakout',
+    category: CAT_STRUCTURE,
+    quiz: {
+      q: { en: 'A valid Breakout is best confirmed by...', es: 'Un Breakout válido se confirma mejor con...', de: 'Ein gültiger Ausbruch wird am besten bestätigt durch...' },
+      options: [
+        { en: 'Price touching a level multiple times without breaking', es: 'El precio tocando un nivel varias veces sin romper', de: 'Preis, der ein Niveau mehrfach berührt ohne es zu brechen' },
+        { en: 'A candle closing beyond the key level, ideally with high volume', es: 'Una vela cerrando más allá del nivel clave, idealmente con alto volumen', de: 'Eine Kerze, die jenseits des Schlüsselniveaus schließt, idealerweise mit hohem Volumen' },
+        { en: 'An overnight gap at market open', es: 'Un gap nocturno en la apertura del mercado', de: 'Eine Overnight-Lücke bei Markteröffnung' },
+      ],
+      correct: 1,
+      explanation: { en: 'Wait for a candle close beyond the level, not just an intraday pierce. High volume adds conviction. Consider retesting the broken level as new support before entering.', es: 'Espera el cierre de vela más allá del nivel, no solo una perforación intradía. Alto volumen añade convicción. Considera el retest del nivel roto como nuevo soporte.', de: 'Warte auf den Kerzenschluss jenseits des Niveaus, nicht nur eine intratägliche Berührung. Hohes Volumen fügt Überzeugung hinzu.' },
+    },
   },
   {
     word: { en: 'Consolidation', es: 'Consolidación', de: 'Konsolidierung' },
@@ -678,5 +1046,371 @@ export const GLOSSARY = [
       de: 'Konsolidierungsmuster: Flaggen, Wimpel, Rechtecke, Dreiecke. Masthöhe messen und vom Ausbruch projizieren.',
     },
     chartId: 'consolidation',
+    category: CAT_STRUCTURE,
+    quiz: {
+      q: { en: 'What typically follows a period of Consolidation?', es: '¿Qué suele seguir a un período de Consolidación?', de: 'Was folgt typischerweise auf eine Konsolidierungsphase?' },
+      options: [
+        { en: 'Another longer period of consolidation', es: 'Otro período de consolidación más largo', de: 'Eine weitere, längere Konsolidierungsphase' },
+        { en: 'A new directional move — breakout or breakdown', es: 'Un nuevo movimiento direccional — ruptura al alza o a la baja', de: 'Eine neue Richtungsbewegung — Ausbruch oder Zusammenbruch' },
+        { en: 'The market closes permanently in that range', es: 'El mercado cierra permanentemente en ese rango', de: 'Der Markt schließt dauerhaft in dieser Range' },
+      ],
+      correct: 1,
+      explanation: { en: 'Consolidation = energy building. The longer it lasts, the more explosive the eventual breakout. Flags, pennants, and rectangles are classic consolidation patterns.', es: 'Consolidación = energía acumulándose. Cuanto más dure, más explosivo es el eventual breakout. Banderas, banderines y rectángulos son patrones clásicos.', de: 'Konsolidierung = Energie, die sich aufbaut. Je länger sie dauert, desto explosiver der Ausbruch. Flaggen, Wimpel und Rechtecke sind klassische Muster.' },
+    },
+  },
+
+  // ── New concepts (Block 5) ────────────────────────────────────────────────────
+
+  {
+    word: { en: 'Breaker Block', es: 'Breaker Block', de: 'Breaker Block' },
+    definition: {
+      en: 'A failed order block that price broke through. It flips from support to resistance (or vice versa) and tends to react on retests.',
+      es: 'Un bloque de órdenes fallido que el precio atravesó. Cambia de soporte a resistencia (o viceversa) y suele reaccionar en los retests.',
+      de: 'Ein gescheiterter Order Block, den der Preis durchbrochen hat. Er wechselt von Unterstützung zu Widerstand (oder umgekehrt) und reagiert bei Retests.',
+    },
+    emoji: '🔨',
+    example: {
+      en: 'The bullish OB failed; price broke below and the breaker block now acts as resistance.',
+      es: 'El OB alcista falló; el precio cayó por debajo y el breaker block actúa ahora como resistencia.',
+      de: 'Der bullische OB scheiterte; der Preis fiel darunter, und der Breaker Block wirkt jetzt als Widerstand.',
+    },
+    extra: {
+      en: 'Breaker blocks are "broken" order blocks. When a bullish OB fails, it becomes a bearish breaker. These are high-confluence areas because two concepts — OBs and role reversal — converge.',
+      es: 'Los breaker blocks son bloques de órdenes "rotos". Cuando un OB alcista falla, se convierte en un breaker bajista. Son zonas de alta confluencia porque convergen dos conceptos.',
+      de: 'Breaker Blocks sind "gebrochene" Order Blocks. Wenn ein bullischer OB scheitert, wird er zum bärischen Breaker. Hohe Konfluenz, da zwei Konzepte zusammentreffen.',
+    },
+    chartId: 'breaker_block',
+    category: CAT_STRUCTURE,
+    isNew: true,
+    quiz: {
+      q: { en: 'A Breaker Block is an Order Block that...', es: 'Un Breaker Block es un Order Block que...', de: 'Ein Breaker Block ist ein Order Block, der...' },
+      options: [
+        { en: 'Provides reliable support or resistance on every retest', es: 'Proporciona soporte o resistencia fiable en cada retest', de: 'Zuverlässige Unterstützung oder Widerstand bei jedem Retest bietet' },
+        { en: 'Was broken through, flipping its role (support → resistance or vice versa)', es: 'Fue atravesado, invirtiendo su rol (soporte → resistencia o viceversa)', de: 'Durchbrochen wurde und seine Rolle tauscht (Unterstützung → Widerstand oder umgekehrt)' },
+        { en: 'Signals an immediate large-scale trend reversal', es: 'Señala una reversión de tendencia inmediata a gran escala', de: 'Eine sofortige großflächige Trendumkehr signalisiert' },
+      ],
+      correct: 1,
+      explanation: { en: 'When an order block fails and price breaks through it, the OB becomes a "breaker" — it flips roles. High confluence area because OB + role reversal converge.', es: 'Cuando un order block falla y el precio lo atraviesa, el OB se convierte en "breaker" — invierte roles. Zona de alta confluencia porque OB + cambio de rol convergen.', de: 'Wenn ein Order Block versagt und der Preis ihn durchbricht, wird der OB zum "Breaker" — er tauscht Rollen. Hohe Konfluenz, da OB + Rollentausch zusammentreffen.' },
+    },
+  },
+  {
+    word: { en: 'Mitigation Block', es: 'Bloque de Mitigación', de: 'Mitigation Block' },
+    definition: {
+      en: 'An area where imbalanced orders from a prior swing are "mitigated" (filled) on a retest. Price revisits this zone before continuing.',
+      es: 'Una zona donde las órdenes desequilibradas de un swing anterior se "mitigan" (rellenan) en un retest. El precio revisita esta zona antes de continuar.',
+      de: 'Ein Bereich, in dem unausgeglichene Orders eines früheren Swings beim Retest "mitigiert" (gefüllt) werden. Preis kehrt zurück, bevor er weiterzieht.',
+    },
+    emoji: '🔧',
+    example: {
+      en: 'Price shot up leaving a mitigation block; it retraced to that level, filled the orders, then continued higher.',
+      es: 'El precio subió dejando un bloque de mitigación; retrocedió a ese nivel, llenó las órdenes y continuó al alza.',
+      de: 'Preis schoss hoch und ließ einen Mitigation Block zurück; er korrigierte dorthin, füllte die Orders und zog dann weiter.',
+    },
+    extra: {
+      en: 'Mitigation blocks are similar to order blocks but focus on the price leaving an imbalance. The concept comes from the idea that every imbalance eventually gets "mitigated."',
+      es: 'Los bloques de mitigación son similares a los order blocks pero se centran en el precio que deja un desequilibrio. Todo desequilibrio eventualmente se "mitiga".',
+      de: 'Mitigation Blocks ähneln Order Blocks, konzentrieren sich aber auf das vom Preis hinterlassene Ungleichgewicht. Jedes Ungleichgewicht wird schließlich "mitigiert."',
+    },
+    chartId: 'mitigation_block',
+    category: CAT_STRUCTURE,
+    isNew: true,
+    quiz: {
+      q: { en: 'What is a Mitigation Block?', es: '¿Qué es un Bloque de Mitigación?', de: 'Was ist ein Mitigation Block?' },
+      options: [
+        { en: 'A zone where trapped institutional orders get "mitigated" on a retest', es: 'Una zona donde las órdenes institucionales atrapadas se "mitigan" en un retest', de: 'Eine Zone, in der eingeschlossene institutionelle Orders beim Retest "mitigiert" werden' },
+        { en: 'A large bullish candle followed by a small bearish candle', es: 'Una vela alcista grande seguida de una vela bajista pequeña', de: 'Eine große bullische Kerze, gefolgt von einer kleinen bärischen' },
+        { en: 'A zone where overlapping support and resistance merge', es: 'Una zona donde soporte y resistencia superpuestos se fusionan', de: 'Eine Zone, wo sich überlappende Unterstützung und Widerstand vereinen' },
+      ],
+      correct: 0,
+      explanation: { en: 'A mitigation block forms when price leaves an imbalance quickly. It returns to "mitigate" (fill) those trapped orders before resuming the original direction.', es: 'Un bloque de mitigación se forma cuando el precio deja un desequilibrio rápidamente. Vuelve a "mitigar" (rellenar) esas órdenes atrapadas antes de retomar la dirección original.', de: 'Ein Mitigation Block entsteht, wenn der Preis schnell ein Ungleichgewicht hinterlässt. Er kehrt zurück, um diese eingeschlossenen Orders zu "mitigieren", bevor er weiterzieht.' },
+    },
+  },
+  {
+    word: { en: 'Inducement', es: 'Inducción', de: 'Inducement' },
+    definition: {
+      en: 'A deliberate false swing high or low placed to trap traders before the real move. Smart money creates inducement to gather the liquidity it needs.',
+      es: 'Un falso máximo o mínimo deliberado colocado para atrapar traders antes del movimiento real. El dinero inteligente crea inducción para recoger la liquidez que necesita.',
+      de: 'Ein absichtliches falsches Swing-Hoch oder -Tief, um Trader zu fangen, bevor die echte Bewegung einsetzt.',
+    },
+    emoji: '🪤',
+    example: {
+      en: 'Price formed a small high as inducement, trapping breakout buyers, then reversed sharply lower.',
+      es: 'El precio formó un pequeño máximo como inducción, atrapando a compradores de ruptura, y luego revirtió bruscamente a la baja.',
+      de: 'Preis bildete ein kleines Hoch als Inducement, fing Ausbruchskäufer, und kehrte dann scharf um.',
+    },
+    extra: {
+      en: 'Inducement is the "setup" that lures retail traders into the wrong side. After inducement, the liquidity sweep happens and the real institutional move begins.',
+      es: 'La inducción es el "señuelo" que atrae a los traders retail al lado equivocado. Después, ocurre el barrido de liquidez y comienza el movimiento institucional real.',
+      de: 'Inducement ist der "Köder", der Retail-Trader auf die falsche Seite lockt. Danach folgt der Liquiditäts-Sweep und die echte institutionelle Bewegung beginnt.',
+    },
+    chartId: 'inducement',
+    category: CAT_LIQUIDITY,
+    isNew: true,
+    quiz: {
+      q: { en: 'What is the purpose of Inducement in Smart Money theory?', es: '¿Cuál es el propósito de la Inducción en la teoría del Smart Money?', de: 'Was ist der Zweck von Inducement in der Smart Money Theorie?' },
+      options: [
+        { en: 'To lure retail traders into the wrong position before the real move', es: 'Para atraer a los traders retail a la posición equivocada antes del movimiento real', de: 'Retail-Trader in die falsche Position zu locken, bevor die echte Bewegung beginnt' },
+        { en: 'To confirm a breakout and attract trend-following buyers', es: 'Para confirmar un breakout y atraer compradores seguidores de tendencia', de: 'Einen Ausbruch zu bestätigen und Trendfolge-Käufer anzuziehen' },
+        { en: 'To measure the strength and momentum of a trend', es: 'Para medir la fuerza y el momentum de una tendencia', de: 'Die Stärke und das Momentum eines Trends zu messen' },
+      ],
+      correct: 0,
+      explanation: { en: 'Inducement is the "bait" — a fake swing high/low that makes retail traders go long/short. Then a liquidity sweep takes their stops and the real institutional move begins.', es: 'La inducción es el "señuelo" — un falso máximo/mínimo que hace que los traders retail vayan largo/corto. Luego un barrido toma sus stops y comienza el movimiento institucional real.', de: 'Inducement ist der "Köder" — ein falsches Swing-Hoch/-Tief, das Retail-Trader long/short gehen lässt. Dann sweept ein Liquiditätssweep ihre Stops.' },
+    },
+  },
+  {
+    word: { en: 'Equal Highs / Lows', es: 'Máximos / Mínimos Iguales', de: 'Gleiche Hochs / Tiefs' },
+    definition: {
+      en: 'Two or more price peaks or troughs at exactly the same level. These clusters of stops act as liquidity magnets that price seeks to sweep.',
+      es: 'Dos o más picos o valles en el precio exactamente al mismo nivel. Estos grupos de stops actúan como imanes de liquidez que el precio busca barrer.',
+      de: 'Zwei oder mehr Preisspitzen oder -täler auf exakt gleicher Höhe. Diese Stop-Cluster wirken als Liquiditätsmagnete.',
+    },
+    emoji: '〓',
+    example: {
+      en: 'The equal highs at $50 were swept by a brief spike, triggering stops before the real move down.',
+      es: 'Los máximos iguales en $50 fueron barridos por un breve spike, activando stops antes del verdadero movimiento bajista.',
+      de: 'Die gleichen Hochs bei $50 wurden von einem kurzen Spike gesweept, was Stops auslöste, bevor die echte Abwärtsbewegung begann.',
+    },
+    extra: {
+      en: 'Equal highs/lows are obvious to all traders — which is exactly why smart money sweeps them. They represent double tops/bottoms in classic TA but in SMC they\'re liquidity targets.',
+      es: 'Los máximos/mínimos iguales son obvios para todos los traders — por eso el dinero inteligente los barre. En TA clásico son dobles techos/suelos, pero en SMC son objetivos de liquidez.',
+      de: 'Gleiche Hochs/Tiefs sind für alle Trader offensichtlich — deshalb sweept Smart Money sie. In klassischer TA sind es Doppeltops/-böden, in SMC sind es Liquiditätsziele.',
+    },
+    chartId: 'equal_highs_lows',
+    category: CAT_LIQUIDITY,
+    isNew: true,
+    quiz: {
+      q: { en: 'Equal Highs or Lows are significant because they...', es: 'Los Máximos o Mínimos Iguales son significativos porque...', de: 'Gleiche Hochs oder Tiefs sind bedeutsam, weil sie...' },
+      options: [
+        { en: 'Confirm a strong ongoing trend continuation', es: 'Confirman una fuerte continuación de la tendencia en curso', de: 'Eine starke laufende Trendfortsetzung bestätigen' },
+        { en: 'Mark liquidity pools where stops cluster and can be swept', es: 'Marcan pools de liquidez donde los stops se agrupan y pueden ser barridos', de: 'Liquiditätspools markieren, wo Stops clustern und gesweept werden können' },
+        { en: 'Indicate a gap in price that must be filled', es: 'Indican un hueco en el precio que debe rellenarse', de: 'Eine Preislücke anzeigen, die gefüllt werden muss' },
+      ],
+      correct: 1,
+      explanation: { en: 'Equal highs/lows are obvious double tops/bottoms — everyone can see them, so stop orders pile up there. Smart money sweeps these liquidity pools before reversing.', es: 'Los máximos/mínimos iguales son dobles techos/suelos obvios — todos los ven, por lo que las órdenes stop se acumulan ahí. El dinero inteligente los barre antes de revertir.', de: 'Gleiche Hochs/Tiefs sind offensichtliche Doppeltops/-böden — alle sehen sie, also häufen sich Stops dort. Smart Money sweept diese Pools, bevor es umkehrt.' },
+    },
+  },
+  {
+    word: { en: 'Power of 3 (AMD)', es: 'Poder de 3 (AMD)', de: 'Power of 3 (AMD)' },
+    definition: {
+      en: 'ICT model dividing each trading day into three phases: Accumulation (quiet range), Manipulation (false move to sweep stops), and Distribution (the real directional move).',
+      es: 'Modelo ICT que divide cada día en tres fases: Acumulación (rango tranquilo), Manipulación (movimiento falso para barrer stops) y Distribución (el movimiento real).',
+      de: 'ICT-Modell, das jeden Handelstag in drei Phasen aufteilt: Akkumulation (ruhige Range), Manipulation (Fehlbewegung zum Stop-Sweep) und Distribution (echte Richtungsbewegung).',
+    },
+    emoji: '3️⃣',
+    example: {
+      en: 'During London open (manipulation), price spiked up to sweep highs; then the real bearish move (distribution) followed.',
+      es: 'Durante la apertura de Londres (manipulación), el precio subió para barrer máximos; luego siguió el movimiento bajista real (distribución).',
+      de: 'Während der London-Eröffnung (Manipulation) stieg der Preis, um Hochs zu sweepen; dann folgte die echte Abwärtsbewegung (Distribution).',
+    },
+    extra: {
+      en: 'The Accumulation phase is the Asian session consolidation. Manipulation is the Judas Swing at London open. Distribution is the sustained New York trend direction.',
+      es: 'La fase de Acumulación es la consolidación de la sesión asiática. La Manipulación es el Judas Swing en apertura de Londres. La Distribución es la dirección sostenida de Nueva York.',
+      de: 'Die Akkumulationsphase ist die Asia-Session-Konsolidierung. Manipulation ist der Judas Swing bei London Open. Distribution ist der nachhaltige NY-Trendrichtung.',
+    },
+    chartId: 'power_of_3',
+    category: CAT_ENTRIES,
+    isNew: true,
+    quiz: {
+      q: { en: 'In the AMD model, what does the "M" (Manipulation) phase represent?', es: 'En el modelo AMD, ¿qué representa la fase "M" (Manipulación)?', de: 'Was repräsentiert im AMD-Modell die "M"-Phase (Manipulation)?' },
+      options: [
+        { en: 'A genuine breakout in the direction of the main bias', es: 'Un breakout genuino en la dirección del sesgo principal', de: 'Ein echter Ausbruch in Richtung des Hauptbias' },
+        { en: 'A false move designed to trigger retail stop orders', es: 'Un movimiento falso diseñado para activar stops de traders retail', de: 'Eine Fehlbewegung, die darauf ausgelegt ist, Retail-Stop-Orders auszulösen' },
+        { en: 'The final distribution and profit-taking phase', es: 'La fase final de distribución y toma de beneficios', de: 'Die abschließende Distributions- und Gewinnmitnahmephase' },
+      ],
+      correct: 1,
+      explanation: { en: 'AMD: Accumulation (Asia session range), Manipulation (Judas Swing false move at session open), Distribution (the real sustained directional move). "M" is the trap.', es: 'AMD: Acumulación (rango sesión asiática), Manipulación (Judas Swing al inicio de sesión), Distribución (el movimiento real sostenido). La "M" es la trampa.', de: 'AMD: Akkumulation (Asien-Session-Range), Manipulation (Judas Swing bei Sessionsbeginn), Distribution (echte nachhaltige Richtungsbewegung). "M" ist die Falle.' },
+    },
+  },
+  {
+    word: { en: 'Judas Swing', es: 'Judas Swing', de: 'Judas Swing' },
+    definition: {
+      en: 'A false move at session open — the manipulation phase of the AMD model — designed to trap traders on the wrong side before the real direction.',
+      es: 'Un movimiento falso al inicio de la sesión — la fase de manipulación del modelo AMD — diseñado para atrapar traders en el lado equivocado antes de la dirección real.',
+      de: 'Eine Fehlbewegung bei Sitzungsbeginn — die Manipulationsphase des AMD-Modells — um Trader auf der falschen Seite zu fangen.',
+    },
+    emoji: '🃏',
+    example: {
+      en: 'Price dropped 0.5% at NY open (Judas Swing), triggering long stops; then it reversed and rallied 1.5%.',
+      es: 'El precio bajó un 0.5% en apertura de NY (Judas Swing), activando stops largos; luego revirtió y subió un 1.5%.',
+      de: 'Preis fiel 0,5% bei NY Open (Judas Swing), löste Long-Stops aus; dann drehte er und stieg 1,5%.',
+    },
+    extra: {
+      en: 'The Judas Swing is named after the biblical betrayal — it "betrays" traders by going the wrong way first. Identifying it early lets you enter the real move with minimal risk.',
+      es: 'El Judas Swing se nombra por la traición bíblica — "traiciona" a los traders yendo en la dirección equivocada primero. Identificarlo pronto permite entrar en el movimiento real con riesgo mínimo.',
+      de: 'Der Judas Swing ist nach dem biblischen Verrat benannt — er "verrät" Trader, indem er zuerst in die falsche Richtung geht.',
+    },
+    chartId: 'judas_swing',
+    category: CAT_ENTRIES,
+    isNew: true,
+    quiz: {
+      q: { en: 'A Judas Swing is characterized as...', es: 'Un Judas Swing se caracteriza como...', de: 'Ein Judas Swing zeichnet sich aus als...' },
+      options: [
+        { en: 'A strong trend continuation move during the NY afternoon session', es: 'Un movimiento fuerte de continuación durante la tarde de NY', de: 'Eine starke Trendfortsetzungsbewegung in der NY-Nachmittagssitzung' },
+        { en: 'A false move at session open that traps traders before the real direction', es: 'Un movimiento falso al inicio de la sesión que atrapa traders antes de la dirección real', de: 'Eine Fehlbewegung bei Sessionsbeginn, die Trader fängt, bevor die echte Richtung folgt' },
+        { en: 'A slow grind in one direction during low-volume hours', es: 'Una lenta presión en una dirección durante horas de bajo volumen', de: 'Ein langsames Vordringen in eine Richtung in volumenarmen Stunden' },
+      ],
+      correct: 1,
+      explanation: { en: 'The Judas Swing "betrays" traders — it goes the wrong way first (the manipulation phase of AMD), then reverses into the real institutional direction.', es: 'El Judas Swing "traiciona" a los traders — va en la dirección equivocada primero (la fase de manipulación del AMD), luego revierte a la dirección institucional real.', de: 'Der Judas Swing "verrät" Trader — er geht zuerst in die falsche Richtung (die Manipulationsphase von AMD), dann kehrt er in die echte institutionelle Richtung um.' },
+    },
+  },
+  {
+    word: { en: 'Dealing Range', es: 'Rango de Negociación', de: 'Dealing Range' },
+    definition: {
+      en: 'The range between a significant high and low used to define Premium and Discount zones. The 50% midpoint divides the range into expensive and cheap halves.',
+      es: 'El rango entre un máximo y un mínimo significativos usado para definir zonas Premium y Descuento. El 50% divide el rango en mitades cara y barata.',
+      de: 'Der Bereich zwischen einem markanten Hoch und Tief zur Definition von Premium- und Discount-Zonen. Der 50%-Mittelpunkt teilt den Bereich.',
+    },
+    emoji: '📏',
+    example: {
+      en: 'The dealing range was $100–$120. The 50% level was $110. Entries in the discount zone below $110 offered the best R:R.',
+      es: 'El rango de negociación era $100–$120. El 50% era $110. Las entradas en la zona de descuento bajo $110 ofrecían el mejor R:R.',
+      de: 'Der Dealing Range war $100–$120. Das 50%-Level war $110. Einstiege in der Discount-Zone unter $110 boten das beste R:R.',
+    },
+    extra: {
+      en: 'Dealing ranges can be defined on any timeframe. Higher timeframe ranges carry more weight. The concept overlaps with Premium/Discount but emphasizes the range selection process.',
+      es: 'Los rangos de negociación se pueden definir en cualquier temporalidad. Los de mayor temporalidad tienen más peso. El concepto se superpone con Premium/Descuento pero enfatiza la selección del rango.',
+      de: 'Dealing Ranges können auf jedem Zeitrahmen definiert werden. Höhere Zeitrahmen haben mehr Gewicht.',
+    },
+    chartId: 'dealing_range',
+    category: CAT_STRUCTURE,
+    isNew: true,
+    quiz: {
+      q: { en: 'In a Dealing Range, where should you ideally look to buy?', es: 'En un Rango de Negociación, ¿dónde deberías buscar idealmente para comprar?', de: 'In einer Dealing Range, wo solltest du idealerweise kaufen?' },
+      options: [
+        { en: 'At the top of the range (premium zone)', es: 'En la parte alta del rango (zona premium)', de: 'Oben in der Range (Premium-Zone)' },
+        { en: 'At the bottom of the range (discount zone)', es: 'En la parte baja del rango (zona de descuento)', de: 'Unten in der Range (Discount-Zone)' },
+        { en: 'Above the range after a confirmed breakout', es: 'Por encima del rango tras un breakout confirmado', de: 'Über der Range nach einem bestätigten Ausbruch' },
+      ],
+      correct: 1,
+      explanation: { en: 'The 50% midpoint divides the range: buy in the lower half (discount) and sell in the upper half (premium). This principle applies to any timeframe.', es: 'El 50% divide el rango: compra en la mitad inferior (descuento) y vende en la superior (premium). Este principio aplica a cualquier temporalidad.', de: 'Der 50%-Mittelpunkt teilt den Bereich: kaufe in der unteren Hälfte (Discount) und verkaufe in der oberen (Premium). Gilt für jeden Zeitrahmen.' },
+    },
+  },
+  {
+    word: { en: 'Turtle Soup', es: 'Turtle Soup', de: 'Turtle Soup' },
+    definition: {
+      en: 'A counter-trend trade that enters after a false breakout (liquidity sweep) of a previous high or low, fading the initial move.',
+      es: 'Un trade a contratendencia que entra después de un falso breakout (barrido de liquidez) de un máximo o mínimo previo, operando contra el movimiento inicial.',
+      de: 'Ein Gegentrend-Trade, der nach einem falschen Ausbruch (Liquiditäts-Sweep) eines früheren Hochs oder Tiefs eintritt.',
+    },
+    emoji: '🐢',
+    example: {
+      en: 'Price swept the previous high by 5 pips then reversed; the turtle soup short was entered at that fake high.',
+      es: 'El precio superó el máximo previo en 5 pips y luego revirtió; el short de turtle soup se entró en ese falso máximo.',
+      de: 'Preis sweepte das vorherige Hoch um 5 Pips und kehrte dann um; der Turtle Soup Short wurde bei diesem falschen Hoch eingegangen.',
+    },
+    extra: {
+      en: 'Named after the legendary "Turtle Traders" strategy — this fades their breakout approach. Turtle Soup works because breakouts often fail when they are obvious to everyone.',
+      es: 'Nombrado por la estrategia legendaria de los "Turtle Traders" — esta la contrarresta. Turtle Soup funciona porque los breakouts obvios para todos suelen fallar.',
+      de: 'Benannt nach den legendären "Turtle Traders" — diese Strategie geht dagegen. Turtle Soup funktioniert, weil offensichtliche Ausbrüche oft scheitern.',
+    },
+    chartId: 'turtle_soup',
+    category: CAT_ENTRIES,
+    isNew: true,
+    quiz: {
+      q: { en: 'Turtle Soup is a strategy that...', es: 'Turtle Soup es una estrategia que...', de: 'Turtle Soup ist eine Strategie, die...' },
+      options: [
+        { en: 'Follows classic Donchian 20-day breakouts', es: 'Sigue los breakouts clásicos de Donchian de 20 días', de: 'Klassischen Donchian 20-Tage-Ausbrüchen folgt' },
+        { en: 'Fades a breakout, betting the break is false and price will reverse', es: 'Opera contra un breakout, apostando que es falso y el precio revertirá', de: 'Einen Ausbruch konträr handelt und darauf setzt, dass er falsch ist' },
+        { en: 'Buys breakouts of 20-day highs with momentum confirmation', es: 'Compra breakouts de máximos de 20 días con confirmación de momentum', de: 'Ausbrüche von 20-Tage-Hochs mit Momentum-Bestätigung kauft' },
+      ],
+      correct: 1,
+      explanation: { en: 'Turtle Soup counters the original Turtle Trader strategy. It enters SHORT when price briefly breaks a previous high, expecting the false breakout to reverse.', es: 'Turtle Soup contrarresta la estrategia original de los Turtle Traders. Entra CORTO cuando el precio rompe brevemente un máximo previo, esperando que el falso breakout revierta.', de: 'Turtle Soup kontert die ursprüngliche Turtle-Trader-Strategie. Es geht SHORT, wenn der Preis kurz ein vorheriges Hoch bricht, und erwartet eine Umkehr.' },
+    },
+  },
+  {
+    word: { en: 'Risk/Reward (R:R)', es: 'Riesgo/Beneficio (R:R)', de: 'Risiko/Ertrag (R:R)' },
+    definition: {
+      en: 'The ratio comparing potential profit to potential loss on a trade. A 1:3 R:R means risking 1 unit to gain 3 units.',
+      es: 'El ratio que compara el beneficio potencial con la pérdida potencial en un trade. Un R:R de 1:3 significa arriesgar 1 unidad para ganar 3.',
+      de: 'Das Verhältnis zwischen potenziellem Gewinn und potenziellem Verlust. Ein R:R von 1:3 bedeutet, 1 Einheit zu riskieren, um 3 zu gewinnen.',
+    },
+    emoji: '⚖️',
+    example: {
+      en: 'Entry at $100, stop at $98 (risk $2), target $106 (reward $6) = 1:3 R:R.',
+      es: 'Entrada en $100, stop en $98 (riesgo $2), objetivo $106 (recompensa $6) = R:R de 1:3.',
+      de: 'Einstieg bei $100, Stop bei $98 (Risiko $2), Ziel $106 (Reward $6) = 1:3 R:R.',
+    },
+    extra: {
+      en: 'With a 1:2 R:R you only need to be right 34% of the time to break even. With 1:3, just 25%. Higher R:R ratios allow profitable trading even with low win rates.',
+      es: 'Con un R:R de 1:2 solo necesitas acertar el 34% para ser rentable. Con 1:3, solo el 25%. Los R:R más altos permiten tradear con baja tasa de acierto.',
+      de: 'Mit einem 1:2 R:R muss man nur 34% der Zeit richtig liegen, um profitabel zu sein. Bei 1:3 nur 25%.',
+    },
+    chartId: 'risk_reward',
+    category: CAT_MANAGEMENT,
+    isNew: true,
+    quiz: {
+      q: { en: 'A trade with 20 pips risk and 60 pips target has an R:R of...', es: 'Un trade con 20 pips de riesgo y 60 pips de objetivo tiene un R:R de...', de: 'Ein Trade mit 20 Pips Risiko und 60 Pips Ziel hat ein R:R von...' },
+      options: [
+        { en: '1:1', es: '1:1', de: '1:1' },
+        { en: '1:2', es: '1:2', de: '1:2' },
+        { en: '1:3', es: '1:3', de: '1:3' },
+      ],
+      correct: 2,
+      explanation: { en: 'R:R = reward ÷ risk = 60 ÷ 20 = 3. So 1:3. With 1:3 R:R you only need to be right 25% of the time to break even — quality over quantity.', es: 'R:R = recompensa ÷ riesgo = 60 ÷ 20 = 3. Es decir, 1:3. Con R:R 1:3 solo necesitas acertar el 25% para ser rentable — calidad sobre cantidad.', de: 'R:R = Reward ÷ Risiko = 60 ÷ 20 = 3. Also 1:3. Mit 1:3 R:R muss man nur 25% der Zeit richtig liegen, um profitabel zu sein.' },
+    },
+  },
+  {
+    word: { en: 'Position Sizing', es: 'Tamaño de Posición', de: 'Positionsgröße' },
+    definition: {
+      en: 'Calculating how many units or lots to trade based on your account risk percentage and the distance to your stop loss.',
+      es: 'Calcular cuántas unidades o lotes operar basándose en el porcentaje de riesgo de la cuenta y la distancia al stop loss.',
+      de: 'Berechnung der zu handelnden Einheiten oder Lots basierend auf dem Kontorisikoprozentsatz und dem Abstand zum Stop-Loss.',
+    },
+    emoji: '🔢',
+    example: {
+      en: 'Account $10,000 · risk 1% = $100 max loss · stop 50 pips · lot size = $100 / (50 × $1/pip) = 2 mini lots.',
+      es: 'Cuenta $10.000 · riesgo 1% = $100 pérdida máx · stop 50 pips · tamaño = $100 / (50 × $1/pip) = 2 mini lotes.',
+      de: 'Konto $10.000 · Risiko 1% = $100 max Verlust · Stop 50 Pips · Lots = $100 / (50 × $1/Pip) = 2 Mini-Lots.',
+    },
+    extra: {
+      en: 'Most professional traders risk 0.5–2% per trade. Consistent position sizing is the foundation of risk management and prevents catastrophic losses from single bad trades.',
+      es: 'La mayoría de los traders profesionales arriesgan 0.5–2% por trade. El sizing consistente es la base de la gestión de riesgo y previene pérdidas catastróficas.',
+      de: 'Die meisten professionellen Trader riskieren 0,5–2% pro Trade. Konsequentes Position Sizing ist die Grundlage des Risikomanagements.',
+    },
+    chartId: 'position_sizing',
+    category: CAT_MANAGEMENT,
+    isNew: true,
+    quiz: {
+      q: { en: 'Position Sizing determines...', es: 'El Tamaño de Posición determina...', de: 'Position Sizing bestimmt...' },
+      options: [
+        { en: 'Which assets are the best opportunities to trade today', es: 'Qué activos son las mejores oportunidades para operar hoy', de: 'Welche Assets heute die besten Handelsmöglichkeiten sind' },
+        { en: 'How many units/lots to trade based on account risk and stop distance', es: 'Cuántas unidades/lotes operar basándose en el riesgo de cuenta y distancia al stop', de: 'Wie viele Einheiten/Lots zu handeln sind, basierend auf Kontorisiko und Stop-Abstand' },
+        { en: 'The exact time of day to enter a trade', es: 'La hora exacta del día para entrar en un trade', de: 'Den genauen Zeitpunkt für einen Trade-Einstieg' },
+      ],
+      correct: 1,
+      explanation: { en: 'Position sizing formula: (Account × Risk %) ÷ (Stop distance × pip value). Most pros risk 0.5–2% per trade. Consistent sizing prevents any single loss from being catastrophic.', es: 'Fórmula: (Cuenta × Riesgo %) ÷ (Distancia stop × valor pip). La mayoría de los pros arriesgan 0.5–2% por trade. El sizing consistente evita pérdidas catastróficas.', de: 'Formel: (Konto × Risiko%) ÷ (Stop-Abstand × Pip-Wert). Die meisten Profis riskieren 0,5–2% pro Trade. Konsequentes Sizing verhindert katastrophale Verluste.' },
+    },
+  },
+  {
+    word: { en: 'Leverage & Margin Call', es: 'Apalancamiento y Margin Call', de: 'Hebel & Margin Call' },
+    definition: {
+      en: 'Leverage multiplies your exposure; a margin call occurs when losses consume your margin deposit, forcing the broker to close your positions.',
+      es: 'El apalancamiento multiplica tu exposición; el margin call ocurre cuando las pérdidas consumen tu depósito de margen, forzando al bróker a cerrar posiciones.',
+      de: 'Hebel multipliziert dein Exposure; ein Margin Call tritt auf, wenn Verluste deine Margin-Einlage aufbrauchen und der Broker Positionen schließt.',
+    },
+    emoji: '📡',
+    example: {
+      en: '100:1 leverage on $1,000 controls $100,000. A 1% adverse move = $1,000 loss — your entire margin wiped out.',
+      es: 'Apalancamiento 100:1 con $1.000 controla $100.000. Un movimiento adverso del 1% = $1.000 de pérdida — todo el margen eliminado.',
+      de: '100:1-Hebel mit $1.000 kontrolliert $100.000. Eine 1% Gegenbewegung = $1.000 Verlust — deine gesamte Margin vernichtet.',
+    },
+    extra: {
+      en: 'Leverage amplifies both gains and losses equally. Retail traders often overtrade leverage. Professional risk management limits leverage to levels where a losing streak cannot wipe the account.',
+      es: 'El apalancamiento amplifica tanto ganancias como pérdidas por igual. Los traders retail suelen sobreusar el apalancamiento. La gestión profesional limita el apalancamiento a niveles seguros.',
+      de: 'Hebel verstärkt Gewinne und Verluste gleichermaßen. Retail-Trader übertreiben oft den Hebel. Professionelles Risikomanagement begrenzt ihn auf sichere Niveaus.',
+    },
+    chartId: 'leverage_margin',
+    category: CAT_MANAGEMENT,
+    isNew: true,
+    quiz: {
+      q: { en: 'A Margin Call occurs when...', es: 'Un Margin Call ocurre cuando...', de: 'Ein Margin Call tritt auf, wenn...' },
+      options: [
+        { en: 'Your account profit exceeds the initial margin deposit', es: 'El beneficio de tu cuenta supera el depósito de margen inicial', de: 'Dein Kontogewinn die anfängliche Margin-Einlage übersteigt' },
+        { en: 'Losses reduce your equity below the required margin level', es: 'Las pérdidas reducen tu capital por debajo del nivel de margen requerido', de: 'Verluste dein Eigenkapital unter das erforderliche Margin-Niveau senken' },
+        { en: 'You withdraw profits above 100% return on the account', es: 'Retiras beneficios por encima del 100% de retorno en la cuenta', de: 'Du Gewinne über 100% Kontorendite abhebst' },
+      ],
+      correct: 1,
+      explanation: { en: 'Leverage amplifies both gains and losses. When losses eat into the margin deposit, the broker issues a margin call — either deposit more or positions are forcibly closed.', es: 'El apalancamiento amplifica ganancias y pérdidas. Cuando las pérdidas consumen el margen, el bróker emite un margin call — deposita más o cierra posiciones a la fuerza.', de: 'Hebel verstärkt Gewinne und Verluste. Wenn Verluste die Margin auffressen, gibt der Broker einen Margin Call — mehr einzahlen oder Positionen werden zwangsgeschlossen.' },
+    },
   },
 ];
