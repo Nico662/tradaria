@@ -95,10 +95,7 @@ export default function ConceptOfDay({ onNavigate }) {
   return (
     <div
       style={{
-        background: 'var(--bg-surface)',
-        border: '1px solid var(--border-default)',
-        borderRadius: 'var(--radius-lg)',
-        padding: '16px',
+        padding: '16px 0',
         marginBottom: '12px',
         animation: 'fadeInUp 0.4s cubic-bezier(0.4,0,0.2,1) 0.05s both',
       }}

@@ -2,14 +2,15 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { getTodayMissions, getMissionProgress, getWeeklyMission, getWeeklyProgress } from './missions.js';
 import { useLang } from './LangContext.jsx';
-import { TrendingUp, Briefcase, Zap, Shield, Calendar, Clock, Trophy, Target, Check } from 'lucide-react';
-import SectionTitle from './components/ui/SectionTitle.jsx';
+import { TrendingUp, Briefcase, Zap, Shield, Calendar, Clock, Trophy, Target } from 'lucide-react';
 
 const LABELS = {
   header: { en: '— MISSIONS —', es: '— MISIONES —', de: '— MISSIONEN —' },
+  title:  { en: 'Missions',     es: 'Misiones',     de: 'Missionen'     },
   more:   { en: 'see all →',    es: 'ver todo →',   de: 'alle sehen →'  },
   back:   { en: '← back',       es: '← volver',     de: '← zurück'      },
   reset:  { en: 'Resets Monday', es: 'Reinicia el lunes', de: 'Reset Montag' },
+  done:   { en: '{d} of {t} completed ›', es: '{d} de {t} completadas ›', de: '{d} von {t} erledigt ›' },
 };
 
 const MODE_ICON = {
@@ -169,97 +170,42 @@ function DetailScreen({ onClose }) {
 // ─── Compact Card ─────────────────────────────────────────────────────────────
 
 export default function MissionsCard() {
-  const { lang, t } = useLang();
+  const { lang } = useLang();
   const [showDetail, setShowDetail] = useState(false);
 
-  const missions = getTodayMissions();
-  const weekly   = getWeeklyMission();
-  const weeklyProgress  = getWeeklyProgress();
-  const weeklyDone      = weeklyProgress >= weekly.target;
-
-  const dailyDone  = missions.filter(m => getMissionProgress(m.id) >= m.target).length;
-  const allDailyDone = dailyDone === missions.length;
+  const missions  = getTodayMissions();
+  const dailyDone = missions.filter(m => getMissionProgress(m.id) >= m.target).length;
+  const doneLabel = LABELS.done[lang]
+    .replace('{d}', dailyDone)
+    .replace('{t}', missions.length);
 
   return (
     <>
       {showDetail && <DetailScreen onClose={() => setShowDetail(false)} />}
-
-      <div style={{ flex: 1, minWidth: 0, alignSelf: 'stretch', display: 'flex', flexDirection: 'column' }}>
-        <SectionTitle onClick={() => setShowDetail(true)}>{t.home.sectionMissions}</SectionTitle>
-
-        {/* Daily missions list */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', marginBottom: '8px', flex: 1 }}>
-          {missions.map(m => {
-            const done = getMissionProgress(m.id) >= m.target;
-            const progress = getMissionProgress(m.id);
-            const pct = Math.min(progress / m.target * 100, 100);
-            const title = m.title[lang] || m.title.en;
-            return (
-              <div key={m.id}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '3px' }}>
-                  {done
-                    ? <Check size={12} strokeWidth={2.5} style={{ stroke: 'var(--green)', flexShrink: 0 }} aria-hidden />
-                    : <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: 'var(--border-subtle)', display: 'inline-block', flexShrink: 0 }} />
-                  }
-                  <span style={{
-                    fontFamily: 'var(--font-body)',
-                    fontSize: '12px',
-                    fontWeight: 700,
-                    color: done ? 'var(--green)' : '#c8d4e0',
-                    letterSpacing: '0.01em',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                    minWidth: 0,
-                    flex: 1,
-                  }}>
-                    {title}
-                  </span>
-                </div>
-                <div style={{ height: '2px', background: 'var(--bg-elevated)', borderRadius: '1px', overflow: 'hidden', marginLeft: '10px' }}>
-                  <div style={{ width: `${pct}%`, height: '100%', background: done ? 'var(--green)' : 'rgba(0,229,160,0.35)', borderRadius: '1px', transition: 'width 0.3s ease' }} />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Weekly teaser */}
-        <div style={{ borderTop: '1px solid var(--border-default)', paddingTop: '6px', marginBottom: '8px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-            {weeklyDone
-              ? <Check size={12} strokeWidth={2.5} style={{ stroke: 'var(--green)', flexShrink: 0 }} aria-hidden />
-              : <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: '#3a2a08', display: 'inline-block', flexShrink: 0 }} />
-            }
-            <span style={{
-              fontFamily: 'var(--font-body)',
-              fontSize: '12px',
-              fontWeight: 700,
-              color: weeklyDone ? 'var(--green)' : '#e8d4a0',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              minWidth: 0,
-              flex: 1,
-            }}>
-              {weekly.title[lang] || weekly.title.en}
-            </span>
-          </div>
-          <div style={{ height: '2px', background: '#1a1508', borderRadius: '1px', overflow: 'hidden', marginTop: '3px', marginLeft: '10px' }}>
-            <div style={{ width: `${Math.min(weeklyProgress / weekly.target * 100, 100)}%`, height: '100%', background: weeklyDone ? 'var(--green)' : 'var(--color-neutral)', borderRadius: '1px', transition: 'width 0.3s ease' }} />
-          </div>
-        </div>
-
-        {/* Button */}
-        <button
-          onClick={() => setShowDetail(true)}
-          style={{ marginTop: '9px', background: 'transparent', border: '1px solid rgba(0,229,160,0.2)', borderRadius: '4px', padding: '3px 7px', color: 'var(--green)', fontFamily: 'var(--font-body)', fontSize: '12px', cursor: 'pointer', letterSpacing: '0.06em', width: '100%', textAlign: 'center' }}
-          onMouseEnter={e => { e.currentTarget.style.borderColor = 'rgba(0,229,160,0.5)'; e.currentTarget.style.background = 'rgba(0,229,160,0.08)'; }}
-          onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(0,229,160,0.2)'; e.currentTarget.style.background = 'transparent'; }}
-        >
-          {LABELS.more[lang]}
-        </button>
-      </div>
+      <button
+        onClick={() => setShowDetail(true)}
+        style={{
+          width: '100%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          background: 'transparent',
+          border: 'none',
+          borderTop: '1px solid var(--border-subtle)',
+          borderBottom: '1px solid var(--border-subtle)',
+          padding: '12px 0',
+          cursor: 'pointer',
+          marginBottom: '12px',
+          textAlign: 'left',
+        }}
+      >
+        <span style={{ fontFamily: 'var(--font-body)', fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '0.01em' }}>
+          {LABELS.title[lang]}
+        </span>
+        <span style={{ fontFamily: 'var(--font-body)', fontSize: '12px', color: 'var(--text-muted)' }}>
+          {doneLabel}
+        </span>
+      </button>
     </>
   );
 }

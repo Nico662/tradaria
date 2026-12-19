@@ -395,8 +395,8 @@ export default function Home({ onSelect }) {
           </div>
         </div>
 
-        <MissionsCard />
         <ConceptOfDay onNavigate={onSelect} />
+        <MissionsCard />
 
         {/* Mode cards */}
         <div style={{ display: 'flex', flexDirection: 'column' }}>
