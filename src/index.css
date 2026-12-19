@@ -568,3 +568,50 @@ html, body {
 .upscale-banner:active {
   background: rgba(34, 211, 165, 0.08) !important;
 }
+
+/* ─── Concepto del día ─────────────────────────────── */
+@keyframes conceptCandleGrow {
+  from { transform: scaleY(0); opacity: 0; }
+  to   { transform: scaleY(1); opacity: 1; }
+}
+.concept-candle {
+  transform-origin: bottom center;
+  animation: conceptCandleGrow 0.3s ease forwards;
+}
+.concept-candle-wick {
+  transform-origin: center;
+  animation: conceptCandleGrow 0.3s ease forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .concept-candle, .concept-candle-wick { animation: none !important; }
+}
+
+@keyframes xpPop {
+  0%   { transform: scale(0.5) translateY(0);   opacity: 0; }
+  50%  { transform: scale(1.3) translateY(-12px); opacity: 1; }
+  100% { transform: scale(1)   translateY(-24px); opacity: 0; }
+}
+.xp-pop {
+  animation: xpPop 1.1s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+  pointer-events: none;
+  position: absolute;
+  font-weight: 800;
+  font-family: var(--font-body);
+  color: var(--green);
+  font-size: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+}
+
+@keyframes quizCircleIn {
+  from { transform: scale(0.6); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+.quiz-circle-anim { animation: quizCircleIn 0.2s ease forwards; }
+
+/* Progress ring */
+.concept-progress-ring { transition: stroke-dashoffset 0.6s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .concept-progress-ring { transition: none; }
+}
