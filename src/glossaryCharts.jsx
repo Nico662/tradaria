@@ -3100,6 +3100,526 @@ function BreakoutChart() {
   );
 }
 
+// ── Breaker Block ──────────────────────────────────────────────────────────────
+function BreakerBlockChart() {
+  const py = p => 14 + (155 - p) * 136 / 55;
+  const obLo = 128, obHi = 138;
+  const candles = [
+    {x:14,  O:106, H:110, L:104, C:108},
+    {x:22,  O:108, H:116, L:106, C:114},
+    {x:30,  O:114, H:122, L:112, C:120},
+    {x:38,  O:120, H:130, L:118, C:128},
+    {x:46,  O:128, H:138, L:126, C:135, bw:8},
+    {x:54,  O:135, H:145, L:133, C:142},
+    {x:66,  O:142, H:144, L:124, C:126},
+    {x:74,  O:126, H:128, L:116, C:118},
+    {x:82,  O:118, H:120, L:108, C:110},
+    {x:98,  O:110, H:116, L:108, C:112},
+    {x:106, O:112, H:134, L:110, C:132},
+    {x:114, O:132, H:136, L:122, C:124},
+    {x:122, O:124, H:126, L:114, C:116},
+    {x:130, O:116, H:118, L:106, C:108},
+  ];
+  return (
+    <svg viewBox="0 0 188 158" width="100%" style={{ display: 'block', borderRadius: '8px' }}>
+      <rect width="188" height="158" fill="transparent" rx="8" />
+      {[40, 65, 90, 115, 140].map(y => (
+        <line key={y} x1="6" y1={y} x2="182" y2={y} stroke="rgba(255,255,255,0.08)" strokeWidth="0.7" />
+      ))}
+      <rect x="6" y={py(obHi)} width="176" height={py(obLo) - py(obHi)} fill="rgba(224,85,133,0.08)" />
+      <line x1="6" y1={py(obHi)} x2="182" y2={py(obHi)} stroke="var(--color-down)" strokeWidth="0.8" strokeDasharray="4,2" opacity="0.7" />
+      <line x1="6" y1={py(obLo)} x2="182" y2={py(obLo)} stroke="var(--color-down)" strokeWidth="0.8" strokeDasharray="4,2" opacity="0.7" />
+      <text x="8" y={py(obHi) - 2} fontFamily="var(--font-body)" fontSize="5" fill="var(--color-down)" opacity="0.85" letterSpacing="0.05em">BREAKER</text>
+      {candles.map(({x, O, H, L, C, bw = 7}, i) => {
+        const bull = C >= O;
+        const col  = bull ? 'var(--green)' : 'var(--color-down)';
+        const bodyY = py(Math.max(O, C));
+        const bodyH = Math.max(py(Math.min(O, C)) - bodyY, 1.5);
+        return (
+          <g key={i}>
+            <line x1={x} y1={py(H)} x2={x} y2={py(L)} stroke={col} strokeWidth="1" opacity="0.75" />
+            <rect x={x - bw / 2} y={bodyY} width={bw} height={bodyH} fill={col} rx="0.5" opacity="0.95" />
+          </g>
+        );
+      })}
+      <text x="6" y="154" fontFamily="var(--font-body)" fontSize="5" fill="#4a6888" letterSpacing="0.1em">BREAKER BLOCK</text>
+    </svg>
+  );
+}
+
+// ── Mitigation Block ───────────────────────────────────────────────────────────
+function MitigationBlockChart() {
+  const py = p => 14 + (162 - p) * 136 / 47;
+  const mbLo = 120, mbHi = 132;
+  const candles = [
+    {x:14,  O:138, H:142, L:135, C:140},
+    {x:22,  O:140, H:143, L:130, C:132},
+    {x:30,  O:132, H:134, L:120, C:122},
+    {x:42,  O:122, H:154, L:120, C:152, bw:9},
+    {x:52,  O:152, H:158, L:150, C:155},
+    {x:66,  O:155, H:157, L:138, C:140},
+    {x:74,  O:140, H:142, L:122, C:124},
+    {x:86,  O:124, H:132, L:118, C:130},
+    {x:94,  O:130, H:138, L:128, C:136},
+    {x:106, O:136, H:146, L:134, C:144},
+    {x:114, O:144, H:154, L:142, C:152},
+    {x:122, O:152, H:158, L:150, C:155},
+  ];
+  return (
+    <svg viewBox="0 0 188 158" width="100%" style={{ display: 'block', borderRadius: '8px' }}>
+      <rect width="188" height="158" fill="transparent" rx="8" />
+      {[40, 65, 90, 115, 140].map(y => (
+        <line key={y} x1="6" y1={y} x2="182" y2={y} stroke="rgba(255,255,255,0.08)" strokeWidth="0.7" />
+      ))}
+      <rect x="6" y={py(mbHi)} width="176" height={py(mbLo) - py(mbHi)} fill="rgba(196,154,42,0.08)" />
+      <line x1="6" y1={py(mbHi)} x2="182" y2={py(mbHi)} stroke="var(--color-neutral)" strokeWidth="0.8" strokeDasharray="4,2" opacity="0.7" />
+      <line x1="6" y1={py(mbLo)} x2="182" y2={py(mbLo)} stroke="var(--color-neutral)" strokeWidth="0.8" strokeDasharray="4,2" opacity="0.7" />
+      <text x="8" y={py(mbHi) - 2} fontFamily="var(--font-body)" fontSize="5" fill="var(--color-neutral)" opacity="0.85" letterSpacing="0.05em">MB</text>
+      {candles.map(({x, O, H, L, C, bw = 7}, i) => {
+        const bull = C >= O;
+        const col  = bull ? 'var(--green)' : 'var(--color-down)';
+        const bodyY = py(Math.max(O, C));
+        const bodyH = Math.max(py(Math.min(O, C)) - bodyY, 1.5);
+        return (
+          <g key={i}>
+            <line x1={x} y1={py(H)} x2={x} y2={py(L)} stroke={col} strokeWidth="1" opacity="0.75" />
+            <rect x={x - bw / 2} y={bodyY} width={bw} height={bodyH} fill={col} rx="0.5" opacity="0.95" />
+          </g>
+        );
+      })}
+      <text x="6" y="154" fontFamily="var(--font-body)" fontSize="5" fill="#4a6888" letterSpacing="0.1em">MITIGATION BLOCK</text>
+    </svg>
+  );
+}
+
+// ── Inducement ─────────────────────────────────────────────────────────────────
+function InducementChart() {
+  const py = p => 14 + (155 - p) * 136 / 55;
+  const idmHigh = 148;
+  const candles = [
+    {x:14,  O:148, H:152, L:145, C:147},
+    {x:22,  O:147, H:150, L:140, C:142},
+    {x:30,  O:142, H:145, L:134, C:136},
+    {x:38,  O:136, H:140, L:130, C:132},
+    {x:50,  O:132, H:134, L:128, C:132},
+    {x:58,  O:132, H:148, L:130, C:146},
+    {x:66,  O:146, H:149, L:138, C:140},
+    {x:78,  O:140, H:142, L:124, C:126},
+    {x:86,  O:126, H:128, L:116, C:118},
+    {x:94,  O:118, H:120, L:110, C:112},
+    {x:102, O:112, H:114, L:103, C:105},
+    {x:110, O:105, H:107, L:100, C:102},
+  ];
+  return (
+    <svg viewBox="0 0 188 158" width="100%" style={{ display: 'block', borderRadius: '8px' }}>
+      <rect width="188" height="158" fill="transparent" rx="8" />
+      {[40, 65, 90, 115, 140].map(y => (
+        <line key={y} x1="6" y1={y} x2="182" y2={y} stroke="rgba(255,255,255,0.08)" strokeWidth="0.7" />
+      ))}
+      <line x1="6" y1={py(idmHigh)} x2="182" y2={py(idmHigh)} stroke="var(--color-neutral)" strokeWidth="0.8" strokeDasharray="4,2" opacity="0.6" />
+      <text x="130" y={py(idmHigh) - 2} fontFamily="var(--font-body)" fontSize="5" fill="var(--color-neutral)" opacity="0.85" letterSpacing="0.05em">IDM</text>
+      {candles.map(({x, O, H, L, C, bw = 7}, i) => {
+        const bull = C >= O;
+        const col  = bull ? 'var(--green)' : 'var(--color-down)';
+        const bodyY = py(Math.max(O, C));
+        const bodyH = Math.max(py(Math.min(O, C)) - bodyY, 1.5);
+        return (
+          <g key={i}>
+            <line x1={x} y1={py(H)} x2={x} y2={py(L)} stroke={col} strokeWidth="1" opacity="0.75" />
+            <rect x={x - bw / 2} y={bodyY} width={bw} height={bodyH} fill={col} rx="0.5" opacity="0.95" />
+          </g>
+        );
+      })}
+      <text x="6" y="154" fontFamily="var(--font-body)" fontSize="5" fill="#4a6888" letterSpacing="0.1em">INDUCEMENT</text>
+    </svg>
+  );
+}
+
+// ── Equal Highs / Lows ─────────────────────────────────────────────────────────
+function EqualHighsLowsChart() {
+  const py = p => 14 + (158 - p) * 136 / 58;
+  const eqHigh = 150;
+  const candles = [
+    {x:14,  O:118, H:122, L:116, C:120},
+    {x:22,  O:120, H:130, L:118, C:128},
+    {x:30,  O:128, H:140, L:126, C:138},
+    {x:38,  O:138, H:150, L:136, C:143},
+    {x:50,  O:143, H:145, L:132, C:134},
+    {x:58,  O:134, H:136, L:124, C:126},
+    {x:70,  O:126, H:132, L:124, C:130},
+    {x:78,  O:130, H:142, L:128, C:140},
+    {x:86,  O:140, H:150, L:138, C:143},
+    {x:98,  O:143, H:145, L:132, C:134},
+    {x:106, O:134, H:136, L:124, C:126},
+    {x:118, O:126, H:134, L:124, C:132},
+    {x:126, O:132, H:150, L:130, C:143},
+    {x:134, O:143, H:157, L:141, C:150},
+    {x:146, O:150, H:152, L:132, C:134},
+    {x:154, O:134, H:136, L:122, C:124},
+    {x:162, O:124, H:126, L:110, C:112},
+  ];
+  return (
+    <svg viewBox="0 0 188 158" width="100%" style={{ display: 'block', borderRadius: '8px' }}>
+      <rect width="188" height="158" fill="transparent" rx="8" />
+      {[40, 65, 90, 115, 140].map(y => (
+        <line key={y} x1="6" y1={y} x2="182" y2={y} stroke="rgba(255,255,255,0.08)" strokeWidth="0.7" />
+      ))}
+      <line x1="6" y1={py(eqHigh)} x2="182" y2={py(eqHigh)} stroke="var(--color-neutral)" strokeWidth="0.9" strokeDasharray="4,2" opacity="0.75" />
+      <text x="8" y={py(eqHigh) - 2} fontFamily="var(--font-body)" fontSize="5" fill="var(--color-neutral)" opacity="0.9" letterSpacing="0.05em">EQH</text>
+      {candles.map(({x, O, H, L, C, bw = 7}, i) => {
+        const bull = C >= O;
+        const col  = bull ? 'var(--green)' : 'var(--color-down)';
+        const bodyY = py(Math.max(O, C));
+        const bodyH = Math.max(py(Math.min(O, C)) - bodyY, 1.5);
+        return (
+          <g key={i}>
+            <line x1={x} y1={py(H)} x2={x} y2={py(L)} stroke={col} strokeWidth="1" opacity="0.75" />
+            <rect x={x - bw / 2} y={bodyY} width={bw} height={bodyH} fill={col} rx="0.5" opacity="0.95" />
+          </g>
+        );
+      })}
+      <text x="6" y="154" fontFamily="var(--font-body)" fontSize="5" fill="#4a6888" letterSpacing="0.1em">EQUAL HIGHS / LOWS</text>
+    </svg>
+  );
+}
+
+// ── Power of 3 (AMD) ───────────────────────────────────────────────────────────
+function PowerOf3Chart() {
+  const py = p => 14 + (150 - p) * 136 / 50;
+  const candles = [
+    {x:14,  O:118, H:121, L:115, C:118},
+    {x:22,  O:118, H:122, L:114, C:120},
+    {x:30,  O:120, H:122, L:116, C:118},
+    {x:38,  O:118, H:121, L:114, C:117},
+    {x:46,  O:117, H:122, L:115, C:120},
+    {x:62,  O:120, H:126, L:118, C:124},
+    {x:70,  O:124, H:134, L:122, C:132},
+    {x:78,  O:132, H:142, L:130, C:134},
+    {x:86,  O:134, H:136, L:122, C:124},
+    {x:94,  O:124, H:126, L:114, C:116},
+    {x:114, O:116, H:118, L:108, C:110},
+    {x:122, O:110, H:112, L:103, C:105},
+    {x:130, O:105, H:107, L:102, C:104},
+    {x:138, O:104, H:106, L:101, C:103},
+    {x:146, O:103, H:105, L:101, C:102},
+  ];
+  return (
+    <svg viewBox="0 0 188 158" width="100%" style={{ display: 'block', borderRadius: '8px' }}>
+      <rect width="188" height="158" fill="transparent" rx="8" />
+      {/* Phase zone backgrounds */}
+      <rect x="6"   y="20" width="52"  height="128" fill="rgba(0,192,135,0.06)"   />
+      <rect x="58"  y="20" width="52"  height="128" fill="rgba(196,154,42,0.06)"  />
+      <rect x="110" y="20" width="72"  height="128" fill="rgba(224,85,133,0.06)"  />
+      {[40, 65, 90, 115, 140].map(y => (
+        <line key={y} x1="6" y1={y} x2="182" y2={y} stroke="rgba(255,255,255,0.08)" strokeWidth="0.7" />
+      ))}
+      {/* Phase dividers */}
+      <line x1="58"  y1="20" x2="58"  y2="148" stroke="rgba(255,255,255,0.08)" strokeWidth="0.6" />
+      <line x1="110" y1="20" x2="110" y2="148" stroke="rgba(255,255,255,0.08)" strokeWidth="0.6" />
+      {/* Phase labels */}
+      <text x="10"  y="30" fontFamily="var(--font-body)" fontSize="5.5" fill="var(--green)"         opacity="0.75" letterSpacing="0.05em">A</text>
+      <text x="62"  y="30" fontFamily="var(--font-body)" fontSize="5.5" fill="var(--color-neutral)" opacity="0.75" letterSpacing="0.05em">M</text>
+      <text x="114" y="30" fontFamily="var(--font-body)" fontSize="5.5" fill="var(--color-down)"    opacity="0.75" letterSpacing="0.05em">D</text>
+      {candles.map(({x, O, H, L, C, bw = 7}, i) => {
+        const bull = C >= O;
+        const col  = bull ? 'var(--green)' : 'var(--color-down)';
+        const bodyY = py(Math.max(O, C));
+        const bodyH = Math.max(py(Math.min(O, C)) - bodyY, 1.5);
+        return (
+          <g key={i}>
+            <line x1={x} y1={py(H)} x2={x} y2={py(L)} stroke={col} strokeWidth="1" opacity="0.75" />
+            <rect x={x - bw / 2} y={bodyY} width={bw} height={bodyH} fill={col} rx="0.5" opacity="0.95" />
+          </g>
+        );
+      })}
+      <text x="6" y="154" fontFamily="var(--font-body)" fontSize="5" fill="#4a6888" letterSpacing="0.1em">POWER OF 3 (AMD)</text>
+    </svg>
+  );
+}
+
+// ── Judas Swing ────────────────────────────────────────────────────────────────
+function JudasSwingChart() {
+  const py = p => 14 + (155 - p) * 136 / 55;
+  const candles = [
+    {x:14,  O:126, H:130, L:122, C:128},
+    {x:22,  O:128, H:132, L:124, C:126},
+    {x:30,  O:126, H:130, L:122, C:128},
+    {x:38,  O:128, H:131, L:124, C:126},
+    {x:54,  O:126, H:134, L:124, C:132},
+    {x:62,  O:132, H:142, L:130, C:140},
+    {x:70,  O:140, H:150, L:138, C:143},
+    {x:82,  O:143, H:145, L:132, C:134},
+    {x:90,  O:134, H:136, L:122, C:124},
+    {x:98,  O:124, H:126, L:114, C:116},
+    {x:106, O:116, H:118, L:106, C:108},
+    {x:114, O:108, H:110, L:102, C:104},
+  ];
+  return (
+    <svg viewBox="0 0 188 158" width="100%" style={{ display: 'block', borderRadius: '8px' }}>
+      <rect width="188" height="158" fill="transparent" rx="8" />
+      {[40, 65, 90, 115, 140].map(y => (
+        <line key={y} x1="6" y1={y} x2="182" y2={y} stroke="rgba(255,255,255,0.08)" strokeWidth="0.7" />
+      ))}
+      {/* Session open marker */}
+      <line x1="50" y1="18" x2="50" y2="148" stroke="var(--color-neutral)" strokeWidth="0.8" strokeDasharray="3,2" opacity="0.5" />
+      <text x="43" y="16" fontFamily="var(--font-body)" fontSize="4.5" fill="var(--color-neutral)" opacity="0.7" letterSpacing="0.04em">OPEN</text>
+      {/* Judas label at spike */}
+      <text x="55" y={py(150) - 3} fontFamily="var(--font-body)" fontSize="5" fill="var(--green)" opacity="0.85" letterSpacing="0.04em">JUDAS ↑</text>
+      {candles.map(({x, O, H, L, C, bw = 7}, i) => {
+        const bull = C >= O;
+        const col  = bull ? 'var(--green)' : 'var(--color-down)';
+        const bodyY = py(Math.max(O, C));
+        const bodyH = Math.max(py(Math.min(O, C)) - bodyY, 1.5);
+        return (
+          <g key={i}>
+            <line x1={x} y1={py(H)} x2={x} y2={py(L)} stroke={col} strokeWidth="1" opacity="0.75" />
+            <rect x={x - bw / 2} y={bodyY} width={bw} height={bodyH} fill={col} rx="0.5" opacity="0.95" />
+          </g>
+        );
+      })}
+      <text x="6" y="154" fontFamily="var(--font-body)" fontSize="5" fill="#4a6888" letterSpacing="0.1em">JUDAS SWING</text>
+    </svg>
+  );
+}
+
+// ── Dealing Range ──────────────────────────────────────────────────────────────
+function DealingRangeChart() {
+  const py = p => 14 + (160 - p) * 136 / 60;
+  const rHigh = 155, rLow = 108, rMid = (rHigh + rLow) / 2;
+  const candles = [
+    {x:14,  O:148, H:154, L:145, C:149},
+    {x:22,  O:149, H:152, L:136, C:138},
+    {x:30,  O:138, H:140, L:122, C:124},
+    {x:38,  O:124, H:126, L:110, C:112},
+    {x:46,  O:112, H:118, L:108, C:116},
+    {x:54,  O:116, H:128, L:114, C:126},
+    {x:62,  O:126, H:140, L:124, C:138},
+    {x:70,  O:138, H:150, L:136, C:146},
+    {x:78,  O:146, H:154, L:138, C:140},
+    {x:86,  O:140, H:142, L:126, C:128},
+    {x:94,  O:128, H:130, L:116, C:118},
+    {x:102, O:118, H:120, L:108, C:110},
+    {x:110, O:110, H:116, L:107, C:114},
+    {x:118, O:114, H:126, L:112, C:124},
+  ];
+  return (
+    <svg viewBox="0 0 188 158" width="100%" style={{ display: 'block', borderRadius: '8px' }}>
+      <rect width="188" height="158" fill="transparent" rx="8" />
+      {/* Premium zone (top half) */}
+      <rect x="6" y={py(rHigh)} width="176" height={py(rMid) - py(rHigh)} fill="rgba(224,85,133,0.06)" />
+      {/* Discount zone (bottom half) */}
+      <rect x="6" y={py(rMid)} width="176" height={py(rLow) - py(rMid)} fill="rgba(0,192,135,0.06)" />
+      {[40, 65, 90, 115, 140].map(y => (
+        <line key={y} x1="6" y1={y} x2="182" y2={y} stroke="rgba(255,255,255,0.08)" strokeWidth="0.7" />
+      ))}
+      <line x1="6" y1={py(rHigh)} x2="182" y2={py(rHigh)} stroke="var(--color-down)"    strokeWidth="0.9" strokeDasharray="4,2" opacity="0.6" />
+      <line x1="6" y1={py(rMid)}  x2="182" y2={py(rMid)}  stroke="var(--color-neutral)" strokeWidth="0.8" strokeDasharray="3,2" opacity="0.5" />
+      <line x1="6" y1={py(rLow)}  x2="182" y2={py(rLow)}  stroke="var(--green)"         strokeWidth="0.9" strokeDasharray="4,2" opacity="0.6" />
+      <text x="8" y={py(rHigh) + 8}  fontFamily="var(--font-body)" fontSize="5" fill="var(--color-down)"    opacity="0.8" letterSpacing="0.04em">PREMIUM</text>
+      <text x="8" y={py(rLow)  - 3}  fontFamily="var(--font-body)" fontSize="5" fill="var(--green)"         opacity="0.8" letterSpacing="0.04em">DISCOUNT</text>
+      <text x="8" y={py(rMid)  - 2}  fontFamily="var(--font-body)" fontSize="4.5" fill="var(--color-neutral)" opacity="0.7">50%</text>
+      {candles.map(({x, O, H, L, C, bw = 7}, i) => {
+        const bull = C >= O;
+        const col  = bull ? 'var(--green)' : 'var(--color-down)';
+        const bodyY = py(Math.max(O, C));
+        const bodyH = Math.max(py(Math.min(O, C)) - bodyY, 1.5);
+        return (
+          <g key={i}>
+            <line x1={x} y1={py(H)} x2={x} y2={py(L)} stroke={col} strokeWidth="1" opacity="0.75" />
+            <rect x={x - bw / 2} y={bodyY} width={bw} height={bodyH} fill={col} rx="0.5" opacity="0.95" />
+          </g>
+        );
+      })}
+      <text x="6" y="154" fontFamily="var(--font-body)" fontSize="5" fill="#4a6888" letterSpacing="0.1em">DEALING RANGE</text>
+    </svg>
+  );
+}
+
+// ── Turtle Soup ────────────────────────────────────────────────────────────────
+function TurtleSoupChart() {
+  const py = p => 14 + (160 - p) * 136 / 60;
+  const prevHigh = 150;
+  const candles = [
+    {x:14,  O:118, H:122, L:116, C:120},
+    {x:22,  O:120, H:130, L:118, C:128},
+    {x:30,  O:128, H:138, L:126, C:136},
+    {x:38,  O:136, H:144, L:134, C:142},
+    {x:46,  O:142, H:150, L:140, C:143},
+    {x:54,  O:143, H:146, L:136, C:138},
+    {x:62,  O:138, H:150, L:136, C:143},
+    {x:74,  O:143, H:157, L:141, C:150, bw:8},
+    {x:86,  O:150, H:152, L:136, C:138},
+    {x:94,  O:138, H:140, L:126, C:128},
+    {x:102, O:128, H:130, L:116, C:118},
+    {x:110, O:118, H:120, L:108, C:110},
+    {x:118, O:110, H:112, L:103, C:105},
+  ];
+  return (
+    <svg viewBox="0 0 188 158" width="100%" style={{ display: 'block', borderRadius: '8px' }}>
+      <rect width="188" height="158" fill="transparent" rx="8" />
+      {[40, 65, 90, 115, 140].map(y => (
+        <line key={y} x1="6" y1={y} x2="182" y2={y} stroke="rgba(255,255,255,0.08)" strokeWidth="0.7" />
+      ))}
+      <line x1="6" y1={py(prevHigh)} x2="182" y2={py(prevHigh)} stroke="var(--color-neutral)" strokeWidth="0.9" strokeDasharray="4,2" opacity="0.75" />
+      <text x="130" y={py(prevHigh) - 2} fontFamily="var(--font-body)" fontSize="5" fill="var(--color-neutral)" opacity="0.85" letterSpacing="0.04em">PREV HIGH</text>
+      <text x="78"  y={py(157) - 3}       fontFamily="var(--font-body)" fontSize="5" fill="var(--green)"         opacity="0.85" letterSpacing="0.04em">FAKE ↑</text>
+      {candles.map(({x, O, H, L, C, bw = 7}, i) => {
+        const bull = C >= O;
+        const col  = bull ? 'var(--green)' : 'var(--color-down)';
+        const bodyY = py(Math.max(O, C));
+        const bodyH = Math.max(py(Math.min(O, C)) - bodyY, 1.5);
+        return (
+          <g key={i}>
+            <line x1={x} y1={py(H)} x2={x} y2={py(L)} stroke={col} strokeWidth="1" opacity="0.75" />
+            <rect x={x - bw / 2} y={bodyY} width={bw} height={bodyH} fill={col} rx="0.5" opacity="0.95" />
+          </g>
+        );
+      })}
+      <text x="6" y="154" fontFamily="var(--font-body)" fontSize="5" fill="#4a6888" letterSpacing="0.1em">TURTLE SOUP</text>
+    </svg>
+  );
+}
+
+// ── Risk / Reward ──────────────────────────────────────────────────────────────
+function RiskRewardChart() {
+  const py = p => 14 + (170 - p) * 136 / 60;
+  const entry = 130, sl = 118, tp = 166;
+  const candles = [
+    {x:14,  O:132, H:136, L:124, C:126},
+    {x:22,  O:126, H:128, L:118, C:120},
+    {x:30,  O:120, H:124, L:117, C:122},
+    {x:38,  O:122, H:130, L:118, C:128},
+    {x:50,  O:128, H:132, L:126, C:130},
+    {x:62,  O:130, H:140, L:128, C:138},
+    {x:70,  O:138, H:148, L:136, C:146},
+    {x:78,  O:146, H:154, L:144, C:152},
+    {x:86,  O:152, H:160, L:150, C:158},
+    {x:94,  O:158, H:166, L:156, C:164},
+  ];
+  return (
+    <svg viewBox="0 0 188 158" width="100%" style={{ display: 'block', borderRadius: '8px' }}>
+      <rect width="188" height="158" fill="transparent" rx="8" />
+      {/* Reward zone (green) */}
+      <rect x="6" y={py(tp)}    width="176" height={py(entry) - py(tp)}   fill="rgba(0,192,135,0.07)"   />
+      {/* Risk zone (red) */}
+      <rect x="6" y={py(entry)} width="176" height={py(sl)    - py(entry)} fill="rgba(224,85,133,0.07)"  />
+      {[40, 65, 90, 115, 140].map(y => (
+        <line key={y} x1="6" y1={y} x2="182" y2={y} stroke="rgba(255,255,255,0.08)" strokeWidth="0.7" />
+      ))}
+      <line x1="6" y1={py(tp)}    x2="182" y2={py(tp)}    stroke="var(--green)"         strokeWidth="0.9" strokeDasharray="4,2" opacity="0.75" />
+      <line x1="6" y1={py(entry)} x2="182" y2={py(entry)} stroke="var(--color-neutral)" strokeWidth="0.9" strokeDasharray="4,2" opacity="0.75" />
+      <line x1="6" y1={py(sl)}    x2="182" y2={py(sl)}    stroke="var(--color-down)"    strokeWidth="0.9" strokeDasharray="4,2" opacity="0.75" />
+      <text x="8" y={py(tp)    + 8}  fontFamily="var(--font-body)" fontSize="5" fill="var(--green)"         opacity="0.85" letterSpacing="0.04em">TP</text>
+      <text x="8" y={py(entry) - 2}  fontFamily="var(--font-body)" fontSize="5" fill="var(--color-neutral)" opacity="0.85" letterSpacing="0.04em">ENTRY</text>
+      <text x="8" y={py(sl)    + 8}  fontFamily="var(--font-body)" fontSize="5" fill="var(--color-down)"    opacity="0.85" letterSpacing="0.04em">SL</text>
+      <text x="148" y={py(tp) + 16} fontFamily="var(--font-body)" fontSize="9" fontWeight="bold" fill="var(--green)" opacity="0.9">1:3</text>
+      {candles.map(({x, O, H, L, C, bw = 7}, i) => {
+        const bull = C >= O;
+        const col  = bull ? 'var(--green)' : 'var(--color-down)';
+        const bodyY = py(Math.max(O, C));
+        const bodyH = Math.max(py(Math.min(O, C)) - bodyY, 1.5);
+        return (
+          <g key={i}>
+            <line x1={x} y1={py(H)} x2={x} y2={py(L)} stroke={col} strokeWidth="1" opacity="0.75" />
+            <rect x={x - bw / 2} y={bodyY} width={bw} height={bodyH} fill={col} rx="0.5" opacity="0.95" />
+          </g>
+        );
+      })}
+      <text x="6" y="154" fontFamily="var(--font-body)" fontSize="5" fill="#4a6888" letterSpacing="0.1em">RISK / REWARD</text>
+    </svg>
+  );
+}
+
+// ── Position Sizing ────────────────────────────────────────────────────────────
+function PositionSizingChart() {
+  const py = p => 14 + (162 - p) * 136 / 50;
+  const entry = 140, sl = 128;
+  const candles = [
+    {x:14,  O:132, H:136, L:128, C:130},
+    {x:22,  O:130, H:134, L:126, C:132},
+    {x:30,  O:132, H:140, L:130, C:138},
+    {x:38,  O:138, H:142, L:136, C:140},
+    {x:50,  O:140, H:148, L:138, C:146},
+    {x:58,  O:146, H:154, L:144, C:152},
+    {x:66,  O:152, H:158, L:150, C:156},
+    {x:74,  O:156, H:160, L:154, C:158},
+  ];
+  return (
+    <svg viewBox="0 0 188 158" width="100%" style={{ display: 'block', borderRadius: '8px' }}>
+      <rect width="188" height="158" fill="transparent" rx="8" />
+      {/* Risk zone */}
+      <rect x="6" y={py(entry)} width="176" height={py(sl) - py(entry)} fill="rgba(224,85,133,0.07)" />
+      {[40, 65, 90, 115, 140].map(y => (
+        <line key={y} x1="6" y1={y} x2="182" y2={y} stroke="rgba(255,255,255,0.08)" strokeWidth="0.7" />
+      ))}
+      <line x1="6" y1={py(entry)} x2="182" y2={py(entry)} stroke="var(--color-neutral)" strokeWidth="0.9" strokeDasharray="4,2" opacity="0.75" />
+      <line x1="6" y1={py(sl)}    x2="182" y2={py(sl)}    stroke="var(--color-down)"    strokeWidth="0.9" strokeDasharray="4,2" opacity="0.75" />
+      <text x="8" y={py(entry) - 2} fontFamily="var(--font-body)" fontSize="5" fill="var(--color-neutral)" opacity="0.85" letterSpacing="0.04em">ENTRY</text>
+      <text x="8" y={py(sl) + 8}    fontFamily="var(--font-body)" fontSize="5" fill="var(--color-down)"    opacity="0.85" letterSpacing="0.04em">SL</text>
+      {/* Annotation */}
+      <text x="100" y="38"  fontFamily="var(--font-body)" fontSize="5"   fill="var(--color-neutral)" opacity="0.8"  letterSpacing="0.04em">1% RISK</text>
+      <text x="100" y="48"  fontFamily="var(--font-body)" fontSize="4.5" fill="var(--color-down)"    opacity="0.7"  letterSpacing="0.03em">SL: 12 pts</text>
+      <text x="100" y="60"  fontFamily="var(--font-body)" fontSize="5"   fill="var(--green)"         opacity="0.85" letterSpacing="0.04em">= 2 LOTS</text>
+      {candles.map(({x, O, H, L, C, bw = 7}, i) => {
+        const bull = C >= O;
+        const col  = bull ? 'var(--green)' : 'var(--color-down)';
+        const bodyY = py(Math.max(O, C));
+        const bodyH = Math.max(py(Math.min(O, C)) - bodyY, 1.5);
+        return (
+          <g key={i}>
+            <line x1={x} y1={py(H)} x2={x} y2={py(L)} stroke={col} strokeWidth="1" opacity="0.75" />
+            <rect x={x - bw / 2} y={bodyY} width={bw} height={bodyH} fill={col} rx="0.5" opacity="0.95" />
+          </g>
+        );
+      })}
+      <text x="6" y="154" fontFamily="var(--font-body)" fontSize="5" fill="#4a6888" letterSpacing="0.1em">POSITION SIZING</text>
+    </svg>
+  );
+}
+
+// ── Leverage & Margin Call ─────────────────────────────────────────────────────
+function LeverageMarginChart() {
+  const py = p => 14 + (165 - p) * 136 / 55;
+  const entry = 140, mcLevel = 126;
+  const candles = [
+    {x:14,  O:138, H:142, L:136, C:140},
+    {x:22,  O:140, H:144, L:138, C:142},
+    {x:30,  O:142, H:146, L:140, C:144},
+    {x:46,  O:144, H:146, L:120, C:122, bw:8},
+    {x:54,  O:122, H:124, L:114, C:116},
+    {x:62,  O:116, H:118, L:110, C:112},
+  ];
+  return (
+    <svg viewBox="0 0 188 158" width="100%" style={{ display: 'block', borderRadius: '8px' }}>
+      <rect width="188" height="158" fill="transparent" rx="8" />
+      {/* Margin call zone */}
+      <rect x="6" y={py(mcLevel)} width="176" height={py(mcLevel - 16) - py(mcLevel)} fill="rgba(224,85,133,0.08)" />
+      {[40, 65, 90, 115, 140].map(y => (
+        <line key={y} x1="6" y1={y} x2="182" y2={y} stroke="rgba(255,255,255,0.08)" strokeWidth="0.7" />
+      ))}
+      <line x1="6" y1={py(entry)}   x2="182" y2={py(entry)}   stroke="var(--color-neutral)" strokeWidth="0.9" strokeDasharray="4,2" opacity="0.75" />
+      <line x1="6" y1={py(mcLevel)} x2="182" y2={py(mcLevel)} stroke="var(--color-down)"    strokeWidth="1"   strokeDasharray="4,2" opacity="0.8"  />
+      <text x="8" y={py(entry) - 2}    fontFamily="var(--font-body)" fontSize="5"   fill="var(--color-neutral)" opacity="0.85" letterSpacing="0.04em">ENTRY</text>
+      <text x="8" y={py(mcLevel) + 8}  fontFamily="var(--font-body)" fontSize="5"   fill="var(--color-down)"    opacity="0.9"  letterSpacing="0.04em">MARGIN CALL</text>
+      <text x="130" y="28"             fontFamily="var(--font-body)" fontSize="8"   fontWeight="bold" fill="var(--color-neutral)" opacity="0.8">100x</text>
+      <text x="130" y="37"             fontFamily="var(--font-body)" fontSize="4.5" fill="var(--color-neutral)" opacity="0.6" letterSpacing="0.03em">leverage</text>
+      {candles.map(({x, O, H, L, C, bw = 7}, i) => {
+        const bull = C >= O;
+        const col  = bull ? 'var(--green)' : 'var(--color-down)';
+        const bodyY = py(Math.max(O, C));
+        const bodyH = Math.max(py(Math.min(O, C)) - bodyY, 1.5);
+        return (
+          <g key={i}>
+            <line x1={x} y1={py(H)} x2={x} y2={py(L)} stroke={col} strokeWidth="1" opacity="0.75" />
+            <rect x={x - bw / 2} y={bodyY} width={bw} height={bodyH} fill={col} rx="0.5" opacity="0.95" />
+          </g>
+        );
+      })}
+      <text x="6" y="154" fontFamily="var(--font-body)" fontSize="5" fill="#4a6888" letterSpacing="0.1em">LEVERAGE &amp; MARGIN CALL</text>
+    </svg>
+  );
+}
+
 export const CHARTS = {
   fvg:                FVGChart,
   displacement:       DisplacementChart,
@@ -3135,4 +3655,15 @@ export const CHARTS = {
   breakout:            BreakoutChart,
   liquidity:           LiquidityChart,
   consolidation:       ConsolidationChart,
+  breaker_block:       BreakerBlockChart,
+  mitigation_block:    MitigationBlockChart,
+  inducement:          InducementChart,
+  equal_highs_lows:    EqualHighsLowsChart,
+  power_of_3:          PowerOf3Chart,
+  judas_swing:         JudasSwingChart,
+  dealing_range:       DealingRangeChart,
+  turtle_soup:         TurtleSoupChart,
+  risk_reward:         RiskRewardChart,
+  position_sizing:     PositionSizingChart,
+  leverage_margin:     LeverageMarginChart,
 };
