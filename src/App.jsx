@@ -49,6 +49,7 @@ import BattlePassNotification from './BattlePassNotification.jsx';
 import { useBattlePass } from './BattlePassContext.jsx';
 import { TextTabs } from './components/ui';
 import Inventory from './Inventory.jsx';
+import ConceptScreen from './ConceptScreen.jsx';
 
 
 const CATEGORIES = [
@@ -863,6 +864,8 @@ export default function App() {
           else if (mode === 'privacy')           setScreen('privacy');
           else if (mode === 'support')           setScreen('support');
           else if (mode === 'trading')           setScreen('trading');
+          else if (mode === 'concept_of_day')   setScreen('concept_of_day');
+          else if (mode === 'concept_library')  setScreen('concept_library');
           else {
             setScreen('game');
           }
@@ -873,6 +876,8 @@ export default function App() {
     );
   }
 
+  if (screen === 'concept_of_day')  return <ConceptScreen onBack={() => setScreen('home')} startView="detail" />;
+  if (screen === 'concept_library') return <ConceptScreen onBack={() => setScreen('home')} startView="library" />;
   if (screen === 'battle_pass') return <BattlePass onBack={() => { window.scrollTo(0,0); setScreen(prevScreen || 'home'); }} onGoPricing={() => setScreen('pricing')} />;
   if (screen === 'trading')    return <TradingMode onBack={() => setScreen('home')} />;
 

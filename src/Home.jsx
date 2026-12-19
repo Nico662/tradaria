@@ -5,7 +5,7 @@ import { ShoppingBag, Users, Settings, Trophy, Briefcase, Zap, User, Camera, Tic
 import { isSoundEnabled, setSoundEnabled } from './sounds.js';
 import { ModeIcon, StreakIcon, ProIcon, LevelIcon } from './components/AppIcons';
 import MissionsCard from './MissionsCard.jsx';
-import WordOfTheDay from './WordOfTheDay.jsx';
+import ConceptOfDay from './ConceptOfDay.jsx';
 import { FlatRow, StatusText } from './components/ui';
 import { SERVER } from './config.js';
 import { getUnlocked } from './badges.js';
@@ -395,10 +395,8 @@ export default function Home({ onSelect }) {
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: '8px', marginBottom: '12px', alignItems: 'flex-start' }}>
-          <MissionsCard />
-          <WordOfTheDay />
-        </div>
+        <MissionsCard />
+        <ConceptOfDay onNavigate={onSelect} />
 
         {/* Mode cards */}
         <div style={{ display: 'flex', flexDirection: 'column' }}>
