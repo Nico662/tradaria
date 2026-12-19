@@ -396,8 +396,8 @@ export default function Home({ onSelect }) {
         </div>
 
         <div style={{ display: 'flex', gap: '8px', marginBottom: '12px', alignItems: 'flex-start' }}>
-          <MissionsCard />
           <WordOfTheDay />
+          <MissionsCard />
         </div>
 
         {/* Mode cards */}
