@@ -53,6 +53,7 @@ const userSchema = new mongoose.Schema({
   },
   battlePassItems:      { type: Array, default: [] },
   battlePassMechanics:  { type: [String], default: [] },
+  learnedConcepts:      { type: Map, of: Date, default: new Map() },
 });
 
 let UserModel;

@@ -263,6 +263,7 @@ const UserSchema = new mongoose.Schema({
     itemId: { type: String,  required: true },
     used:   { type: Boolean, default: false },
   }],
+  learnedConcepts:     { type: Map, of: Date, default: new Map() },
   ageConfirmedAt:      { type: Date,   default: null },
   ageConfirmedVersion: { type: Number, default: null },
 });
@@ -1055,6 +1056,27 @@ app.post('/daily/complete', async (req, res) => {
       bpProgress,
     });
   } catch (err) {
+    res.status(500).json({ error: 'internal_error' });
+  }
+});
+
+// Idempotent: awards +50 XP once per conceptKey (concept_<idx>_<YYYY-MM-DD>).
+app.post('/concepts/learn', async (req, res) => {
+  const decoded = verifyToken(req);
+  if (!decoded) return res.status(401).json({ error: 'Unauthorized' });
+  const { conceptKey } = req.body;
+  if (!conceptKey || typeof conceptKey !== 'string' || conceptKey.length > 60) {
+    return res.status(400).json({ error: 'invalid_key' });
+  }
+  try {
+    const result = await User.findOneAndUpdate(
+      { _id: decoded.id, [`learnedConcepts.${conceptKey}`]: { $exists: false } },
+      { $set: { [`learnedConcepts.${conceptKey}`]: new Date() }, $inc: { xp: 50 } },
+      { new: true },
+    );
+    if (!result) return res.json({ ok: true, alreadyLearned: true });
+    res.json({ ok: true, alreadyLearned: false, xp: result.xp });
+  } catch {
     res.status(500).json({ error: 'internal_error' });
   }
 });
