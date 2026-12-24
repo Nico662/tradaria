@@ -151,12 +151,14 @@ export default function Tournament({ onBack, onViewProfile, onGoPricing, academy
   async function makeChoice(choice) {
     if (result || revealing) return;
 
-    const cur    = rounds[round];
-    let future   = cur.future ?? null;
-    let win, pts, pctMove, direction;
+    const cur   = rounds[round];
+    let future, win, pts, pctMove, direction;
 
     const token = localStorage.getItem('tradaria_token');
-    if (!academyTournamentId && token) {
+
+    if (!academyTournamentId) {
+      // Main tournament: result must come from the server (no client-side fallback)
+      if (!token) return;
       try {
         const res  = await fetch(`${SERVER}/tournament/progress/round`, {
           method: 'POST',
@@ -165,15 +167,15 @@ export default function Tournament({ onBack, onViewProfile, onGoPricing, academy
         });
         const data = await res.json();
         if (data.alreadyPlayed) return;
-        future    = data.future ?? future;
+        future    = data.future;
         win       = data.win;
         pts       = data.pts;
         pctMove   = data.pctMove;
         direction = data.direction;
-      } catch {}
-    }
-
-    if (win === undefined) {
+      } catch { return; }
+    } else {
+      // Academy tournament: uses client-side calculation with future from session
+      future = cur.future ?? null;
       if (!future || !future.length) return;
       const lastClose  = cur.visible[cur.visible.length - 1].close;
       const lastFuture = future[future.length - 1].close;
