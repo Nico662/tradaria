@@ -218,6 +218,7 @@ export default function Portfolio({ onBack, onViewProfile, onOpenLeague, onGoPri
   const [activeSlot, setActiveSlot]             = useState(0);
   const [leaderboard, setLeaderboard]           = useState([]);
   const [userPositionGlobal, setUserPositionGlobal] = useState(null);
+  const [leaderboardLoaded, setLeaderboardLoaded] = useState(false);
   const [activeDuel, setActiveDuel]         = useState(null);
   const [pendingDuels, setPendingDuels]     = useState([]);
   const [duelFriends, setDuelFriends]       = useState([]);
@@ -457,8 +458,9 @@ export default function Portfolio({ onBack, onViewProfile, onOpenLeague, onGoPri
           setLeaderboard(data.leaderboard);
           setUserPositionGlobal(data.userPosition || null);
         }
+        setLeaderboardLoaded(true);
       })
-      .catch(() => {});
+      .catch(() => setLeaderboardLoaded(true));
 
     fetch(`${SERVER}/portfolio/duel/active`, {
       headers: { Authorization: `Bearer ${tok}` },
@@ -1781,7 +1783,7 @@ export default function Portfolio({ onBack, onViewProfile, onOpenLeague, onGoPri
       {/* ── Leaderboard ── */}
       {tab === 'leaderboard' && (
         <div style={{ padding: '16px 20px 40px', position: 'relative', zIndex: 2 }}>
-          {leaderboard.length === 0 ? (
+          {!leaderboardLoaded ? null : leaderboard.length === 0 ? (
             <div style={{ padding: '32px 0', fontSize: 14, color: 'var(--text-muted)', fontFamily: 'var(--font-body)' }}>{t.portfolio.noLeaderboard}</div>
           ) : (
             <LeaderboardList entries={leaderboard} userPosition={userPositionGlobal} user={user} onViewProfile={onViewProfile} t={t} />
