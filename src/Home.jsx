@@ -1,5 +1,6 @@
 import { useLang } from './LangContext';
 import { useState, useEffect, useRef } from 'react';
+import { trackEvent } from './analytics.js';
 import { useBattlePass } from './BattlePassContext.jsx';
 import { ShoppingBag, Users, Settings, Trophy, Briefcase, Zap, User, Camera, Ticket, CandlestickChart, Volume2, VolumeX } from 'lucide-react';
 import { isSoundEnabled, setSoundEnabled } from './sounds.js';
@@ -35,6 +36,11 @@ export default function Home({ onSelect }) {
   const { lang, t } = useLang();
   const { hasClaimableRewards } = useBattlePass();
   const [dailyStreak] = useState(() => parseInt(localStorage.getItem('tradaria_daily_streak') || '0'));
+  const [dailyTimeLeft, setDailyTimeLeft] = useState('');
+  const [dailyPlayedToday] = useState(() => {
+    const today = new Date().toISOString().split('T')[0];
+    return localStorage.getItem('tradaria_daily_played') === today || localStorage.getItem('tradaria_daily_last') === today;
+  });
   const unlockedCount = getUnlocked().length;
   const xp    = getXP();
   const level = getLevel(xp);
@@ -83,6 +89,21 @@ export default function Home({ onSelect }) {
     fetchStats();
     const interval = setInterval(fetchStats, 10000);
     return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    const update = () => {
+      const now = new Date();
+      const midnight = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+      const diff = midnight - now;
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      setDailyTimeLeft(`${h}h ${m}m ${s}s`);
+    };
+    update();
+    const id = setInterval(update, 1000);
+    return () => clearInterval(id);
   }, []);
 
   useEffect(() => {
@@ -420,6 +441,31 @@ export default function Home({ onSelect }) {
             </button>
           )}
 
+          {/* Daily Challenge — first card */}
+          <button
+            onClick={() => { trackEvent('mode_selected', { mode: 'daily' }); onSelect('daily'); }}
+            style={{ width: '100%', background: dailyPlayedToday ? 'rgba(232,184,75,0.04)' : 'rgba(232,184,75,0.08)', border: `1px solid rgba(232,184,75,${dailyPlayedToday ? '0.2' : '0.4'})`, borderRadius: 'var(--radius-lg)', padding: '14px 16px', display: 'flex', alignItems: 'center', gap: '14px', cursor: 'pointer', textAlign: 'left', marginBottom: '8px' }}
+            onMouseDown={e => e.currentTarget.style.transform = 'scale(0.98)'}
+            onMouseUp={e => e.currentTarget.style.transform = 'scale(1)'}
+            onTouchStart={e => e.currentTarget.style.transform = 'scale(0.98)'}
+            onTouchEnd={e => e.currentTarget.style.transform = 'scale(1)'}
+          >
+            <div style={{ width: '44px', height: '44px', borderRadius: 'var(--radius-md)', background: 'rgba(232,184,75,0.12)', border: '1px solid rgba(232,184,75,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Zap size={22} strokeWidth={2} aria-hidden style={{ stroke: '#e8b84b' }} />
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '3px' }}>
+                <span style={{ fontFamily: 'var(--font-body)', fontWeight: 900, fontSize: '15px', color: dailyPlayedToday ? 'var(--text-secondary)' : 'var(--text-primary)' }}>{t.home.mode4}</span>
+                {dailyStreak > 0 && <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 800, color: 'var(--pink)' }}>🔥 {dailyStreak}</span>}
+                {dailyPlayedToday && <span style={{ fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 700, color: 'var(--green)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>✓</span>}
+              </div>
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: '12px', color: 'var(--text-muted)', fontWeight: 600 }}>
+                {dailyPlayedToday ? `${t.daily.next} ${dailyTimeLeft}` : t.home.mode4sub}
+              </div>
+            </div>
+            <span style={{ color: 'rgba(232,184,75,0.6)', fontSize: '18px', flexShrink: 0 }}>›</span>
+          </button>
+
           {/* Trading Mode — próximamente */}
           <FlatRow
             icon={<div className="flat-row-icon" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(96,165,250,0.3)' }}><CandlestickChart size={20} strokeWidth={2} aria-hidden style={{ stroke: '#6a6a6a' }} /></div>}
@@ -452,13 +498,6 @@ export default function Home({ onSelect }) {
             onClick={() => onSelect('portfolio')}
           />
 
-          {/* Daily */}
-          <FlatRow
-            icon={<div className="flat-row-icon" style={{ background: 'rgba(232,184,75,0.12)', border: '1px solid rgba(232,184,75,0.3)' }}><Zap size={20} strokeWidth={2} aria-hidden style={{ stroke: '#e8b84b' }} /></div>}
-            title={t.home.mode4}
-            subtitle={t.home.mode4sub}
-            onClick={() => onSelect('daily')}
-          />
 
           {/* Torneos */}
           <FlatRow

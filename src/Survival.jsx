@@ -13,6 +13,7 @@ import { incrementMission, recordModePlayed, incrementWeeklyMission, recordWeekl
 import MissionNotification from './MissionNotification.jsx';
 import { useAuth } from './AuthContext';
 import { useBattlePass } from './BattlePassContext.jsx';
+import { trackEvent } from './analytics.js';
 import { ScreenHeader } from './components/ui';
 import { SERVER } from './config.js';
 
@@ -55,6 +56,16 @@ export default function Survival({ onBack }) {
   const [chartLoadError, setChartLoadError] = useState(false);
   const [activeEffect,setActiveEffect] = useState(false);
   const chartRef = useRef(null);
+
+  function syncHighscore(score) {
+    const tok = localStorage.getItem('tradaria_token');
+    if (!tok) return;
+    fetch(`${SERVER}/user/progress`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
+      body: JSON.stringify({ survivalHighscore: score }),
+    }).catch(() => {});
+  }
 
   // When the server provides a new round, update asset so Chart renders only visible candles.
   useEffect(() => {
@@ -129,6 +140,7 @@ export default function Survival({ onBack }) {
             highscoreRef.current = svrScore;
             setHighscore(svrScore);
             localStorage.setItem('tradaria_survival_highscore', String(svrScore));
+            syncHighscore(svrScore);
           }
           return svrScore;
         });
@@ -150,7 +162,7 @@ export default function Survival({ onBack }) {
         setHistory(h => [...h, outcome]);
         setResult({ win, neutral, pts, pctMove, direction, choice, livesLeft: newLives });
 
-        if (completed) setTimeout(() => setGameOver(true), 2000);
+        if (completed) { trackEvent('survival_end', { score: svrScore, rounds: round }); setTimeout(() => setGameOver(true), 2000); }
       }).catch(() => { setPhase('choose'); setRevealing(false); });
       return;
     }
@@ -194,6 +206,7 @@ export default function Survival({ onBack }) {
           highscoreRef.current = ns;
           setHighscore(ns);
           localStorage.setItem('tradaria_survival_highscore', String(ns));
+          syncHighscore(ns);
         }
         return ns;
       });
@@ -209,6 +222,7 @@ export default function Survival({ onBack }) {
           highscoreRef.current = ns;
           setHighscore(ns);
           localStorage.setItem('tradaria_survival_highscore', String(ns));
+          syncHighscore(ns);
         }
         return ns;
       });
@@ -240,6 +254,7 @@ export default function Survival({ onBack }) {
     setResult({ win, neutral, pts, pctMove, direction, choice, livesLeft: newLives });
 
     if (newLives <= 0) {
+      trackEvent('survival_end', { score: newScore, rounds: round });
       setTimeout(() => setGameOver(true), 2000);
     }
   }, [phase, asset, streak, lives]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -288,6 +303,7 @@ export default function Survival({ onBack }) {
     if (tok) {
       (async () => {
         try {
+          trackEvent('survival_start');
           const r = await fetch(`${SERVER}/game/start`, {
             method: 'POST',
             headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' },

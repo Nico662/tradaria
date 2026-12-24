@@ -49,7 +49,7 @@ function evaluateRound(session, choice, visible, future) {
       newLives = Math.min(newLives + 1, session.maxLives || 3);
   }
 
-  const completed = (session.mode === 'guess'    && newRounds >= 25)
+  const completed = (session.mode === 'guess'    && newRounds >= (session.maxRounds || 25))
                  || (session.mode === 'survival'  && (newLives ?? 1) <= 0);
 
   return { direction, neutral, win, pts, pctMove, newScore, newStreak, newMaxStreak, newCorrect, newWrong, newRounds, newLives, completed };

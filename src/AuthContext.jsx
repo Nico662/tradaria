@@ -233,6 +233,26 @@ export function AuthProvider({ children }) {
             }),
           });
         }
+
+        // Merge cross-device progress (2.2)
+        try {
+          const pRes = await fetch(`${SERVER}/user/progress`, { headers: { Authorization: `Bearer ${token}` } });
+          if (pRes.ok) {
+            const p = await pRes.json();
+            const localHS = parseInt(localStorage.getItem('tradaria_survival_highscore') || '0');
+            if ((p.survivalHighscore || 0) > localHS) {
+              localStorage.setItem('tradaria_survival_highscore', String(p.survivalHighscore));
+            }
+            const localConcepts = JSON.parse(localStorage.getItem('tradaria_concepts_days') || '[]');
+            const mergedConcepts = [...new Set([...(p.conceptsDays || []), ...localConcepts])];
+            localStorage.setItem('tradaria_concepts_days', JSON.stringify(mergedConcepts));
+            if (p.tradingTutorialSeen) localStorage.setItem('tradaria_trading_tutorial_seen', '1');
+            const localHist = JSON.parse(localStorage.getItem('tradaria_historical_completed') || '[]');
+            const mergedHist = [...new Set([...(p.historicalCompleted || []), ...localHist])];
+            localStorage.setItem('tradaria_historical_completed', JSON.stringify(mergedHist));
+          }
+        } catch {}
+
       } else {
         localStorage.removeItem('tradaria_token');
       }
@@ -243,11 +263,13 @@ export function AuthProvider({ children }) {
   async function syncProgress(xp, badges) {
     const token = localStorage.getItem('tradaria_token');
     if (!token) return;
+    // xp=null means XP was already handled server-side; still sync badges
+    const payload = xp !== null ? { xp, badges } : { badges };
     try {
       await fetch(`${SERVER}/auth/sync`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ xp, badges }),
+        body: JSON.stringify(payload),
       });
     } catch (e) {}
   }

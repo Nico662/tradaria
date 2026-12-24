@@ -690,11 +690,13 @@ export default function ConceptScreen({ onBack, startView = 'detail' }) {
     newDays.add(key);
     setLearnedDays(newDays);
     // Persist to localStorage (store only real date strings for streak calc)
+    let newStored = null;
     try {
       const stored = JSON.parse(localStorage.getItem('tradaria_concepts_days') || '[]');
       if (!stored.includes(key)) {
         stored.push(key);
         localStorage.setItem('tradaria_concepts_days', JSON.stringify(stored));
+        newStored = stored;
       }
     } catch {}
     // Local XP
@@ -702,12 +704,13 @@ export default function ConceptScreen({ onBack, startView = 'detail' }) {
     // Server sync (fire-and-forget)
     const token = localStorage.getItem('tradaria_token');
     if (token && user) {
-      const conceptKey = `concept_${idx}_${todayStr}`;
-      fetch(`${SERVER}/concepts/learn`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ conceptKey }),
-      }).catch(() => {});
+      if (newStored) {
+        fetch(`${SERVER}/user/progress`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ conceptsDays: newStored }),
+        }).catch(() => {});
+      }
     }
   }
 

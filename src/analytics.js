@@ -33,6 +33,11 @@ export function loadAnalytics() {
   gtag('config', GA_ID);
 }
 
+export function trackEvent(name, params = {}) {
+  if (!getConsent()?.analytics) return;
+  if (typeof window.gtag === 'function') window.gtag('event', name, params);
+}
+
 export function revokeAnalytics() {
   window[`ga-disable-${GA_ID}`] = true;
   document.cookie.split(';').forEach(c => {

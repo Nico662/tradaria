@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { io } from 'socket.io-client';
 import { SERVER } from './config.js';
+import { trackEvent } from './analytics.js';
 import Pricing from './Pricing.jsx';
 import { ASSETS } from './assets.js';
 import Chart from "./Chart";
@@ -111,6 +112,9 @@ export default function App() {
   const failCountRef     = useRef(0);
   const [serverRound,   setServerRound]   = useState(null); // {visible,assetName,interval,roundNum} from /game/round/start
   const serverRoundRef  = useRef(null);                     // mirror for makeChoice (avoids stale closure)
+  const [selectedRounds, setSelectedRounds] = useState(25);
+  const selectedRoundsRef = useRef(25);
+  const [roundsPicked,  setRoundsPicked]  = useState(false);
   const [chartReady, setChartReady] = useState(false);
   const [chartLoadError, setChartLoadError] = useState(false);
   const [pricingFromTournament, setPricingFromTournament] = useState(false);
@@ -121,14 +125,14 @@ export default function App() {
   const { lang, setLang, t } = useLang();
   const chartRef = useRef(null);
 
-  const fetchSessionToken = useCallback(async (mode, category = 'all') => {
+  const fetchSessionToken = useCallback(async (mode, category = 'all', rounds = 25) => {
     const tok = localStorage.getItem('tradaria_token');
     if (!tok) return;
     try {
       const r = await fetch(`${SERVER}/game/start`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode }),
+        body: JSON.stringify({ mode, rounds }),
       });
       const d = await r.json();
       if (d.sessionToken) {
@@ -235,7 +239,7 @@ export default function App() {
   }, [serverRound]);
 
   useEffect(() => {
-    if (screen === 'game') fetchSessionToken('guess');
+    if (screen === 'game') setRoundsPicked(false);
   }, [screen]);
 
   const screenRef = useRef(screen);
@@ -266,6 +270,7 @@ export default function App() {
     }
     setPrevScreen(screen);
     setScreen(newScreen);
+    trackEvent('screen_view', { screen_name: newScreen });
     window.scrollTo(0, 0);
     window.history.pushState({ screen: newScreen }, '', window.location.pathname);
   };
@@ -349,6 +354,7 @@ export default function App() {
       const badges = JSON.parse(localStorage.getItem('tradaria_badges') || '[]');
       const xp = getXP();
       syncProgress(xp, badges);
+      trackEvent('badge_unlocked', { badge_id: id });
     }
   }
 
@@ -541,14 +547,24 @@ export default function App() {
     setResult({ win, neutral, pts: effectivePts, pctMove, direction, choice });
   }, [phase, asset, streak, score, highscore, applyRoundOutcome]);
 
+  // Client-path game-over after selectedRounds (server path uses `completed` flag)
+  useEffect(() => {
+    if (gameOver || !roundsPicked || screen !== 'game' || serverRoundRef.current) return;
+    if (history.length >= selectedRoundsRef.current) {
+      const id = setTimeout(() => setGameOver(true), 2000);
+      return () => clearTimeout(id);
+    }
+  }, [history.length, roundsPicked, gameOver, screen]);
+
   useEffect(() => {
     if (!gameOver) return;
-    const token = localStorage.getItem('tradaria_token');
-    if (!token) return;
     const wins     = history.filter(h => h === 'win').length;
     const losses   = history.filter(h => h === 'lose').length;
     const nonSkips = history.filter(h => h !== 'skip').length;
     const acc      = nonSkips > 0 ? Math.round(wins / nonSkips * 100) : 0;
+    trackEvent('classic_end', { rounds: history.length, score, accuracy: acc, wins });
+    const token = localStorage.getItem('tradaria_token');
+    if (!token) return;
     const maxStr   = history.reduce((m, h, i) => { if (h !== 'win') return m; let s = 1; while (history[i+s] === 'win') s++; return Math.max(m, s); }, 0);
     fetch(`${SERVER}/stats/game`, {
       method: 'POST',
@@ -631,7 +647,7 @@ export default function App() {
     sessionTokenRef.current = null;
     serverRoundRef.current  = null;
     setServerRound(null);
-    fetchSessionToken('guess', 'all');
+    setRoundsPicked(false);
     setGameOver(false);
     setScreen('home');
     setAsset(randomAsset('all'));
@@ -661,7 +677,7 @@ export default function App() {
     sessionTokenRef.current = null;
     serverRoundRef.current  = null;
     setServerRound(null);
-    fetchSessionToken('guess', category);
+    fetchSessionToken('guess', category, selectedRoundsRef.current);
     setGameOver(false);
     setRound(1);
     setScore(0);
@@ -684,8 +700,9 @@ export default function App() {
       return Math.max(acc, s);
     }, 0);
     const bar  = history.map(h => h === 'win' ? '✅' : h === 'lose' ? '❌' : '➖').join('');
-    const text = `🎯 Tradiko Classic Mode\n${wins}/25 correct · ${accuracy}% accuracy\n🔥 Best streak: ${maxStreak}x · ${score} pts\n${bar}\ntradiko.dev #Tradiko`;
+    const text = `🎯 Tradiko Classic Mode\n${wins}/${selectedRounds} correct · ${accuracy}% accuracy\n🔥 Best streak: ${maxStreak}x · ${score} pts\n${bar}\ntradiko.dev #Tradiko`;
     const ok = await copyToClipboard(text);
+    if (ok) trackEvent('share', { mode: 'classic' });
     setShareStatus(ok ? 'copied' : 'error');
     setTimeout(() => setShareStatus('idle'), 2000);
   };
@@ -970,6 +987,38 @@ export default function App() {
     <GameThemeBg screen={screen} />
     <div id="gtm-root" className={activeCosmetics?.theme || ''} style={{ position: 'relative' }}>
 
+      {/* Round picker — shown before first round is selected */}
+      {!roundsPicked && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(6,11,16,0.92)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', zIndex: 999, padding: '24px' }}>
+          <div style={{ fontFamily: 'var(--font-body)', fontWeight: 900, fontSize: '18px', color: 'var(--text-primary)', marginBottom: '8px', letterSpacing: '-0.01em' }}>{t.game.mode}</div>
+          <div style={{ fontFamily: 'var(--font-body)', fontSize: '12px', color: 'var(--text-muted)', marginBottom: '28px', letterSpacing: '0.08em', textTransform: 'uppercase' }}>{t.game.round}s</div>
+          <div style={{ display: 'flex', gap: '12px' }}>
+            {[5, 10, 25].map(n => (
+              <button key={n} onClick={() => {
+                setSelectedRounds(n);
+                selectedRoundsRef.current = n;
+                setRoundsPicked(true);
+                fetchSessionToken('guess', category, n);
+                trackEvent('classic_start', { rounds: n });
+              }}
+                style={{ width: '72px', height: '72px', borderRadius: 'var(--radius-md)', background: 'var(--bg-card)', border: '1px solid var(--border-default)', color: 'var(--text-primary)', fontFamily: 'var(--font-body)', fontWeight: 900, fontSize: '22px', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '2px', transition: 'border-color 0.15s, transform 0.1s' }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--green)'; e.currentTarget.style.transform = 'scale(1.04)'; }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border-default)'; e.currentTarget.style.transform = 'scale(1)'; }}
+                onMouseDown={e => e.currentTarget.style.transform = 'scale(0.96)'}
+                onMouseUp={e => e.currentTarget.style.transform = 'scale(1.04)'}
+                onTouchStart={e => e.currentTarget.style.transform = 'scale(0.96)'}
+                onTouchEnd={e => e.currentTarget.style.transform = 'scale(1.04)'}
+              >
+                <span>{n}</span>
+                {n === 5 && <span style={{ fontSize: '9px', color: 'var(--text-muted)', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>quick</span>}
+                {n === 25 && <span style={{ fontSize: '9px', color: 'var(--text-muted)', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase' }}>full</span>}
+              </button>
+            ))}
+          </div>
+          <button onClick={goHome} style={{ marginTop: '28px', background: 'transparent', border: 'none', color: 'var(--text-muted)', fontFamily: 'var(--font-body)', fontSize: '12px', cursor: 'pointer', padding: '4px 8px' }}>{t.game.back}</button>
+        </div>
+      )}
+
       {/* Header */}
       <div style={{ padding: '10px 16px 10px', background: 'var(--bg-surface)', borderBottom: '0.5px solid var(--border-default)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
@@ -988,7 +1037,7 @@ export default function App() {
         </div>
         <div style={{ display: 'flex', gap: '16px', justifyContent: 'center' }}>
           {[
-            { label: t.game.round,  value: `${round}/25`, color: 'var(--text-primary)' },
+            { label: t.game.round,  value: `${round}/${selectedRounds}`, color: 'var(--text-primary)' },
             { label: t.game.points, value: score,          color: 'var(--green)'        },
             { label: t.game.streak, value: streak,         color: streak > 0 ? 'var(--pink)' : 'var(--text-muted)' },
           ].map(({ label, value, color }) => (
@@ -1027,9 +1076,9 @@ export default function App() {
         </div>
       </div>
 
-      {/* Streak bar — 25 dots for full Classic game */}
+      {/* Streak bar */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '4px', padding: '6px 16px', flexWrap: 'wrap' }}>
-        {Array.from({ length: 25 }, (_, i) => {
+        {Array.from({ length: selectedRounds }, (_, i) => {
           const h = history[i];
           const bg = !h ? 'var(--border-default)' : h === 'win' ? 'var(--green)' : h === 'lose' ? 'var(--pink)' : 'var(--color-neutral)';
           return <div key={i} style={{ width: '8px', height: '8px', borderRadius: '50%', background: bg, flexShrink: 0 }} />;

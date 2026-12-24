@@ -218,6 +218,7 @@ export default function Portfolio({ onBack, onViewProfile, onOpenLeague, onGoPri
   const [activeSlot, setActiveSlot]             = useState(0);
   const [leaderboard, setLeaderboard]           = useState([]);
   const [userPositionGlobal, setUserPositionGlobal] = useState(null);
+  const [leaderboardStatus, setLeaderboardStatus] = useState('loading');
   const [activeDuel, setActiveDuel]         = useState(null);
   const [pendingDuels, setPendingDuels]     = useState([]);
   const [duelFriends, setDuelFriends]       = useState([]);
@@ -450,15 +451,17 @@ export default function Portfolio({ onBack, onViewProfile, onOpenLeague, onGoPri
     }).catch(() => {});
 
     const uid = user?._id || user?.id || '';
+    setLeaderboardStatus('loading');
     fetch(`${SERVER}/portfolio/leaderboard${uid ? `?userId=${uid}` : ''}`)
-      .then(r => r.json())
+      .then(r => r.ok ? r.json() : Promise.reject())
       .then(data => {
         if (data.leaderboard) {
           setLeaderboard(data.leaderboard);
           setUserPositionGlobal(data.userPosition || null);
         }
+        setLeaderboardStatus('done');
       })
-      .catch(() => {});
+      .catch(() => setLeaderboardStatus('error'));
 
     fetch(`${SERVER}/portfolio/duel/active`, {
       headers: { Authorization: `Bearer ${tok}` },
@@ -1781,7 +1784,11 @@ export default function Portfolio({ onBack, onViewProfile, onOpenLeague, onGoPri
       {/* ── Leaderboard ── */}
       {tab === 'leaderboard' && (
         <div style={{ padding: '16px 20px 40px', position: 'relative', zIndex: 2 }}>
-          {leaderboard.length === 0 ? (
+          {leaderboardStatus === 'loading' ? (
+            <div style={{ padding: '32px 0', fontSize: 14, color: 'var(--text-muted)', fontFamily: 'var(--font-body)', textAlign: 'center' }}>⏳</div>
+          ) : leaderboardStatus === 'error' ? (
+            <div style={{ padding: '32px 0', fontSize: 14, color: 'var(--pink)', fontFamily: 'var(--font-body)' }}>{t.portfolio.leaderboardError}</div>
+          ) : leaderboard.length === 0 ? (
             <div style={{ padding: '32px 0', fontSize: 14, color: 'var(--text-muted)', fontFamily: 'var(--font-body)' }}>{t.portfolio.noLeaderboard}</div>
           ) : (
             <LeaderboardList entries={leaderboard} userPosition={userPositionGlobal} user={user} onViewProfile={onViewProfile} t={t} />

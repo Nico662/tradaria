@@ -266,6 +266,10 @@ const UserSchema = new mongoose.Schema({
   }],
   ageConfirmedAt:      { type: Date,   default: null },
   ageConfirmedVersion: { type: Number, default: null },
+  // ── Cross-device progress (2.2) ───────────────────────────────────────────
+  survivalHighscore:   { type: Number,   default: 0 },
+  conceptsDays:        { type: [String], default: [] },
+  tradingTutorialSeen: { type: Boolean,  default: false },
 });
 
 const TournamentSchema = new mongoose.Schema({
@@ -947,11 +951,13 @@ app.post('/user/confirm-age', async (req, res) => {
   }
 });
 
+// Backward-compat endpoint for older clients (iOS app). XP is intentionally
+// ignored — /daily/submit now handles XP server-side. Badges and streak still apply.
 app.post('/daily/complete', async (req, res) => {
   const decoded = verifyToken(req);
   if (!decoded) return res.status(401).json({ error: 'Unauthorized' });
 
-  const { xp, badges, dailyResult } = req.body;
+  const { badges, dailyResult } = req.body;
 
   const startOfToday = new Date();
   startOfToday.setUTCHours(0, 0, 0, 0);
@@ -959,28 +965,11 @@ app.post('/daily/complete', async (req, res) => {
   startOfYesterday.setUTCDate(startOfYesterday.getUTCDate() - 1);
   const todayStr = startOfToday.toISOString().slice(0, 10);
 
-  const safeXp = Math.max(0, Math.min(Number(xp) || 0, 1000000));
   const safeBadges = Array.isArray(badges)
     ? badges.filter(b => VALID_BADGE_IDS.has(b))
     : [];
 
-  // Resolve $lastPlayed to a BSON Date for comparison regardless of whether it is
-  // stored as a String ("YYYY-MM-DD", original schema) or as a Date (set by $$NOW
-  // before this fix was applied). Without this, cross-type BSON ordering (String < Date)
-  // made $gte/$lt always wrong when comparing a string field against a Date literal.
-  const lastPlayedAsDate = {
-    $cond: {
-      if: { $eq: [{ $type: '$lastPlayed' }, 'date'] },
-      then: '$lastPlayed',
-      else: {
-        $cond: {
-          if: { $ne: [{ $ifNull: ['$lastPlayed', null] }, null] },
-          then: { $dateFromString: { dateString: '$lastPlayed', onError: null, onNull: null } },
-          else: null,
-        },
-      },
-    },
-  };
+  const lastPlayedAsDate = buildLastPlayedAsDate();
 
   try {
     const updatedUser = await User.findOneAndUpdate(
@@ -989,9 +978,7 @@ app.post('/daily/complete', async (req, res) => {
         $or: [
           { lastPlayed: { $exists: false } },
           { lastPlayed: null },
-          // String-type lastPlayed (normal case, original schema): lexicographic comparison works
           { lastPlayed: { $type: 'string', $lt: todayStr } },
-          // Date-type lastPlayed (written by the buggy $$NOW before this fix): Date comparison
           { lastPlayed: { $type: 'date', $lt: startOfToday } },
         ],
       },
@@ -1028,7 +1015,6 @@ app.post('/daily/complete', async (req, res) => {
                 else: { $ifNull: ['$streakBeforeLoss', 0] },
               },
             },
-            xp: { $max: ['$xp', safeXp] },
             badges: { $setUnion: [{ $ifNull: ['$badges', []] }, safeBadges] },
             dailyResult: dailyResult,
           },
@@ -1103,6 +1089,47 @@ app.post('/auth/sync', async (req, res) => {
     res.status(500).json({ error: 'Sync failed' });
   }
 });
+// ── Cross-device progress sync (2.2) ─────────────────────────────────────────
+app.get('/user/progress', async (req, res) => {
+  const decoded = verifyToken(req);
+  if (!decoded) return res.status(401).json({ error: 'Unauthorized' });
+  try {
+    const user = await User.findById(decoded.id).select('survivalHighscore conceptsDays tradingTutorialSeen battlePass');
+    if (!user) return res.status(404).json({ error: 'Not found' });
+    res.json({
+      survivalHighscore:   user.survivalHighscore || 0,
+      conceptsDays:        user.conceptsDays || [],
+      tradingTutorialSeen: user.tradingTutorialSeen || false,
+      historicalCompleted: user.battlePass?.completedEventIds || [],
+    });
+  } catch { res.status(500).json({ error: 'internal_error' }); }
+});
+
+app.post('/user/progress', async (req, res) => {
+  const decoded = verifyToken(req);
+  if (!decoded) return res.status(401).json({ error: 'Unauthorized' });
+  try {
+    const { survivalHighscore, conceptsDays, tradingTutorialSeen } = req.body;
+    const $max = {};
+    const $addToSet = {};
+    const $set = {};
+    if (typeof survivalHighscore === 'number' && survivalHighscore >= 0 && survivalHighscore <= 1e7) {
+      $max.survivalHighscore = Math.floor(survivalHighscore);
+    }
+    if (Array.isArray(conceptsDays) && conceptsDays.length > 0) {
+      const safe = conceptsDays.filter(d => typeof d === 'string' && d.length <= 30).slice(0, 1000);
+      if (safe.length > 0) $addToSet.conceptsDays = { $each: safe };
+    }
+    if (tradingTutorialSeen === true) $set.tradingTutorialSeen = true;
+    const update = {};
+    if (Object.keys($max).length)      update.$max      = $max;
+    if (Object.keys($addToSet).length) update.$addToSet = $addToSet;
+    if (Object.keys($set).length)      update.$set      = $set;
+    if (Object.keys(update).length) await User.findByIdAndUpdate(decoded.id, update);
+    res.json({ ok: true });
+  } catch { res.status(500).json({ error: 'internal_error' }); }
+});
+
 app.post('/auth/avatar', async (req, res) => {
   const auth = req.headers.authorization;
   if (!auth) return res.status(401).json({ error: 'No token' });
@@ -1598,8 +1625,10 @@ app.post('/shop/iap-confirm', async (req, res) => {
 app.post('/game/start', async (req, res) => {
   const decoded = verifyToken(req);
   if (!decoded) return res.status(401).json({ error: 'No token' });
-  const { mode } = req.body;
+  const { mode, rounds } = req.body;
   if (!mode || !VALID_GAME_MODES.has(mode)) return res.status(400).json({ error: 'Invalid mode' });
+  const VALID_ROUND_COUNTS = new Set([5, 10, 25]);
+  const maxRounds = (mode === 'guess' && VALID_ROUND_COUNTS.has(Number(rounds))) ? Number(rounds) : 25;
   try {
     // Per-user rate limit: max 10 game starts per minute via Redis counter
     const rateKey = `game_start_rate:${decoded.id}`;
@@ -1609,7 +1638,7 @@ app.post('/game/start', async (req, res) => {
 
     const sessionToken = require('crypto').randomUUID();
     const sessionData = {
-      userId: String(decoded.id), mode,
+      userId: String(decoded.id), mode, maxRounds,
       score: 0, correct: 0, wrong: 0, streak: 0, maxStreak: 0, roundsPlayed: 0, completed: false,
     };
     if (mode === 'survival') {
@@ -1641,7 +1670,7 @@ app.post('/game/round/start', async (req, res) => {
     if (session.userId !== String(decoded.id)) return res.status(403).json({ error: 'SESSION_USER_MISMATCH' });
     if (!['guess', 'survival'].includes(session.mode)) return res.status(400).json({ error: 'INVALID_MODE' });
     if (session.completed) return res.status(409).json({ error: 'GAME_COMPLETED' });
-    if (session.mode === 'guess'    && session.roundsPlayed >= 25) return res.status(409).json({ error: 'MAX_ROUNDS_REACHED' });
+    if (session.mode === 'guess'    && session.roundsPlayed >= (session.maxRounds || 25)) return res.status(409).json({ error: 'MAX_ROUNDS_REACHED' });
     if (session.mode === 'survival' && (session.lives ?? 1) <= 0)  return res.status(409).json({ error: 'NO_LIVES' });
 
     // Return the pending unanswered round if one exists (client retry / page reload).
@@ -1929,9 +1958,141 @@ app.get('/daily', async (req, res) => {
       asset:    challenge.asset,
       interval: challenge.interval,
       visible:  challenge.visible,
-      future:   challenge.future,
     });
   } catch (err) { res.status(500).json({ error: 'internal_error' }); }
+});
+
+// Helper shared by /daily/submit and /daily/complete
+function buildLastPlayedAsDate() {
+  return {
+    $cond: {
+      if: { $eq: [{ $type: '$lastPlayed' }, 'date'] },
+      then: '$lastPlayed',
+      else: {
+        $cond: {
+          if: { $ne: [{ $ifNull: ['$lastPlayed', null] }, null] },
+          then: { $dateFromString: { dateString: '$lastPlayed', onError: null, onNull: null } },
+          else: null,
+        },
+      },
+    },
+  };
+}
+
+// Server-side daily result calculation — used by /daily/submit
+function calcDailyResult(challenge, choice) {
+  const { visible, future } = challenge;
+  const lastClose  = visible[visible.length - 1].close;
+  const lastFuture = future[future.length - 1].close;
+  const pctMove    = (lastFuture - lastClose) / lastClose * 100;
+  const direction  = pctMove > 0.1 ? 'up' : pctMove < -0.1 ? 'down' : 'flat';
+  const win        = (choice === 'long'  && direction === 'up')
+                  || (choice === 'short' && direction === 'down')
+                  || (choice === 'skip'  && direction === 'flat');
+  return { direction, pctMove, win };
+}
+
+app.post('/daily/submit', async (req, res) => {
+  const { choice } = req.body;
+  if (!['long', 'short', 'skip'].includes(choice)) {
+    return res.status(400).json({ error: 'invalid_choice' });
+  }
+  try {
+    const challenge              = await getDailyChallenge();
+    const { direction, pctMove, win } = calcDailyResult(challenge, choice);
+    const xpEarned               = win ? 15 : 0;
+    const dailyResult            = {
+      date: challenge.date, win, choice, direction, pctMove,
+      asset: challenge.asset, interval: challenge.interval,
+    };
+
+    const decoded = verifyToken(req);
+    if (!decoded) {
+      // Anonymous play (5.2): return result without saving anything
+      return res.json({ future: challenge.future, direction, pctMove, win, xpEarned, anonymous: true });
+    }
+
+    const startOfToday = new Date();
+    startOfToday.setUTCHours(0, 0, 0, 0);
+    const startOfYesterday = new Date(startOfToday);
+    startOfYesterday.setUTCDate(startOfYesterday.getUTCDate() - 1);
+    const todayStr         = startOfToday.toISOString().slice(0, 10);
+    const lastPlayedAsDate = buildLastPlayedAsDate();
+
+    const updatedUser = await User.findOneAndUpdate(
+      {
+        _id: decoded.id,
+        $or: [
+          { lastPlayed: { $exists: false } },
+          { lastPlayed: null },
+          { lastPlayed: { $type: 'string', $lt: todayStr } },
+          { lastPlayed: { $type: 'date',   $lt: startOfToday } },
+        ],
+      },
+      [
+        {
+          $set: {
+            lastPlayed: todayStr,
+            dailyStreak: {
+              $cond: {
+                if: {
+                  $and: [
+                    { $ne: [{ $ifNull: ['$lastPlayed', null] }, null] },
+                    { $gte: [lastPlayedAsDate, startOfYesterday] },
+                  ],
+                },
+                then: { $add: ['$dailyStreak', 1] },
+                else: 1,
+              },
+            },
+            streakBeforeLoss: {
+              $cond: {
+                if: {
+                  $and: [
+                    { $gt: ['$dailyStreak', 1] },
+                    {
+                      $or: [
+                        { $eq: [{ $ifNull: ['$lastPlayed', null] }, null] },
+                        { $lt: [lastPlayedAsDate, startOfYesterday] },
+                      ],
+                    },
+                  ],
+                },
+                then: '$dailyStreak',
+                else: { $ifNull: ['$streakBeforeLoss', 0] },
+              },
+            },
+            dailyResult,
+          },
+        },
+      ],
+      { new: true, updatePipeline: true }
+    );
+
+    if (!updatedUser) {
+      const user = await User.findById(decoded.id).select('dailyStreak lastPlayed');
+      return res.json({ alreadyPlayed: true, dailyStreak: user?.dailyStreak || 0 });
+    }
+
+    if (xpEarned > 0) {
+      await User.findByIdAndUpdate(decoded.id, { $inc: { xp: xpEarned } });
+    }
+
+    const bpProgress = await processDailyBpProgress(decoded.id, { newStreak: updatedUser.dailyStreak }).catch(() => null);
+
+    return res.json({
+      future:      challenge.future,
+      direction,
+      pctMove,
+      win,
+      xpEarned,
+      dailyStreak: updatedUser.dailyStreak,
+      lastPlayed:  updatedUser.lastPlayed,
+      bpProgress,
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'internal_error' });
+  }
 });
 
 // ── Tournament routes ─────────────────────────────────────────────
@@ -3705,6 +3866,18 @@ function generateLeagueCode() {
   return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
 }
 
+// Shared league member return calculation (2.3)
+function calcMemberReturn(member, port, priceMap) {
+  let totalValue = member.startValue;
+  if (port) {
+    const invested = port.positions.reduce(
+      (s, pos) => s + (priceMap[pos.symbol] || pos.avgPrice) * pos.qty, 0
+    );
+    totalValue = port.cash + invested;
+  }
+  return { totalValue, returnPct: ((totalValue - member.startValue) / member.startValue) * 100 };
+}
+
 app.post('/leagues/create', async (req, res) => {
   const auth = req.headers.authorization;
   if (!auth) return res.status(401).json({ error: 'No token' });
@@ -3764,13 +3937,8 @@ app.get('/leagues/mine', async (req, res) => {
     res.json(myLeagues.map(l => {
       const ranked = l.members.map(m => {
         const uid = m.userId.toString();
-        const port = pMap[uid];
-        let totalValue = m.startValue;
-        if (port) {
-          const invested = port.positions.reduce((s, pos) => s + (priceMap[pos.symbol] || pos.avgPrice) * pos.qty, 0);
-          totalValue = port.cash + invested;
-        }
-        return { uid, totalValue, returnPct: ((totalValue - m.startValue) / m.startValue) * 100 };
+        const { totalValue, returnPct } = calcMemberReturn(m, pMap[uid], priceMap);
+        return { uid, totalValue, returnPct };
       }).sort((a, b) => b.returnPct - a.returnPct);
       const myIdx = ranked.findIndex(r => r.uid === decoded.id);
       const me = ranked[myIdx] || { totalValue: 0, returnPct: 0 };
@@ -3814,19 +3982,13 @@ app.get('/leagues/:leagueId/ranking', async (req, res) => {
     const ranking = league.members.map(m => {
       const uid  = m.userId.toString();
       const u    = uMap[uid];
-      const port = pMap[uid];
-      let totalValue = m.startValue;
-      if (port) {
-        const invested = port.positions.reduce((s, pos) => s + (priceMap[pos.symbol] || pos.avgPrice) * pos.qty, 0);
-        totalValue = port.cash + invested;
-      }
+      const { totalValue, returnPct } = calcMemberReturn(m, pMap[uid], priceMap);
       return {
         userId: m.userId, name: u?.name || 'Anonymous', username: u?.username || null,
         avatar: u?.avatar || null, customAvatar: u?.customAvatar || null,
         activeCosmetics:  u?.activeCosmetics || {},
         hasVerifiedBadge: u?.battlePassMechanics?.includes('mechanic_verified_badge') || false,
-        startValue: m.startValue, totalValue,
-        returnPct: ((totalValue - m.startValue) / m.startValue) * 100,
+        startValue: m.startValue, totalValue, returnPct,
         isYou: uid === decoded.id,
       };
     }).sort((a, b) => b.returnPct - a.returnPct);

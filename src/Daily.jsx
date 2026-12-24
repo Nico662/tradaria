@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { copyToClipboard } from './utils/share.js';
+import { trackEvent } from './analytics.js';
 import Chart from './Chart.jsx';
 import { SERVER } from './config.js';
 import { unlockBadge, BADGES } from './badges.js';
@@ -28,13 +29,12 @@ function ShareButton({ onShare, shareStatus }) {
 
 export default function Daily({ onBack }) {
   const { t, lang, setLang } = useLang();
-  const { activeCosmetics, user, checkLevelUp, syncProgress } = useAuth();
+  const { activeCosmetics, user, login, checkLevelUp, syncProgress } = useAuth();
   const { refreshBattlePass } = useBattlePass();
   const [activeEffect, setActiveEffect] = useState(false);
   function triggerEffect() { setActiveEffect(true); clearTimeout(effectTimerRef.current); effectTimerRef.current = setTimeout(() => setActiveEffect(false), 1500); }
   const [phase, setPhase]           = useState('loading');
   const [dailyAsset, setDailyAsset] = useState(null);
-  const [future, setFuture]         = useState(null);
   const [result, setResult]         = useState(null);
   const [revealing, setRevealing]   = useState(false);
   const [timeLeft, setTimeLeft]     = useState('');
@@ -110,65 +110,86 @@ export default function Daily({ onBack }) {
           alphavantage:  null,
           base:          () => data.visible[0]?.close || 100,
           _dailyVisible: data.visible,
-          _dailyFuture:  data.future,
+          _dailyFuture:  [],
         });
-        setFuture(data.future);
         setPhase('choose');
       })
       .catch(() => setPhase('error'));
   }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
 
  const makeChoice = async (choice) => {
-  if (phase !== 'choose' || !future || future.length === 0) return;
+  if (phase !== 'choose') return;
   setPhase('reveal');
   setRevealing(true);
+
+  const tok = localStorage.getItem('tradaria_token');
+  let serverData;
+  try {
+    const r = await fetch(`${SERVER}/daily/submit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: `Bearer ${tok}` } : {}) },
+      body: JSON.stringify({ choice }),
+    });
+    serverData = await r.json();
+  } catch {
+    setPhase('error');
+    return;
+  }
+
+  if (serverData.alreadyPlayed) {
+    setPhase('already');
+    return;
+  }
+
+  const { future, direction, pctMove, win, xpEarned, dailyStreak: serverStreak, bpProgress } = serverData;
+
   chartRef.current?.revealFuture(future, () => setRevealing(false));
 
-  const lastClose  = chartRef.current?.getCandles?.()?.slice(-1)[0]?.close ?? future[0].close;
-  const lastFuture = future[future.length - 1].close;
-  const pctMove    = (lastFuture - lastClose) / lastClose * 100;
-  const direction  = pctMove > 0.1 ? 'up' : pctMove < -0.1 ? 'down' : 'flat';
-  const win        = (choice === 'long'  && direction === 'up')
-                  || (choice === 'short' && direction === 'down')
-                  || (choice === 'skip'  && direction === 'flat');
-
-  const res = { choice, direction, pctMove, win, asset: dailyAsset.name, interval: dailyAsset.tf };
-  setResult(res);
-
   const today = new Date().toISOString().split('T')[0];
+  const res   = { choice, direction, pctMove, win, asset: dailyAsset.name, interval: dailyAsset.tf };
+  setResult(res);
   localStorage.setItem('tradaria_daily_played', today);
   localStorage.setItem('tradaria_daily_result', JSON.stringify(res));
+  localStorage.setItem(`tradaria_daily_result_${today}`, JSON.stringify(res));
 
-  const mr = incrementMission('play_daily');
-  if (mr.completed) pushMission({ xpEarned: mr.xpEarned, title: mr.mission.title });
-  const wdr = incrementWeeklyMission('weekly_streak_7');
-  if (wdr.completed) pushMission({ xpEarned: wdr.xpEarned, title: wdr.mission.title });
+  const mr    = incrementMission('play_daily');
+  if (mr.completed)    pushMission({ xpEarned: mr.xpEarned,    title: mr.mission.title });
+  const wdr   = incrementWeeklyMission('weekly_streak_7');
+  if (wdr.completed)   pushMission({ xpEarned: wdr.xpEarned,   title: wdr.mission.title });
   const modeR = recordModePlayed('daily');
   if (modeR.completed) pushMission({ xpEarned: modeR.xpEarned, title: modeR.mission.title });
   recordWeeklyModePlayed('daily');
 
-  if (win) {
+  trackEvent('daily_played', { choice, win, direction });
+  if (win) triggerEffect();
+
+  if (xpEarned > 0) {
     const prevXP = getXP();
-    const newXP  = addXP(15);
+    const newXP  = addXP(xpEarned);
     checkLevelUp(prevXP, newXP);
-    syncProgress(newXP, JSON.parse(localStorage.getItem('tradaria_badges') || '[]'));
-    setFloatingXP(15);
+    setFloatingXP(xpEarned);
     setTimeout(() => setFloatingXP(null), 2000);
-    triggerEffect();
   }
 
-  const lastDaily = localStorage.getItem('tradaria_daily_last');
-  const _now = new Date();
-  const yesterday = new Date(_now.getFullYear(), _now.getMonth(), _now.getDate() - 1)
-    .toISOString().split('T')[0];
-  const current   = parseInt(localStorage.getItem('tradaria_daily_streak') || '0');
-  const newStreak = lastDaily === yesterday ? current + 1 : 1;
-  localStorage.setItem('tradaria_daily_streak', String(newStreak));
-  localStorage.setItem('tradaria_daily_last', today);
+  // Streak: use server value for auth'd users, calculate locally for anonymous
+  if (serverStreak !== undefined) {
+    localStorage.setItem('tradaria_daily_streak', String(serverStreak));
+    localStorage.setItem('tradaria_daily_last', today);
+  } else {
+    const lastDaily = localStorage.getItem('tradaria_daily_last');
+    const _now      = new Date();
+    const yesterday = new Date(_now.getFullYear(), _now.getMonth(), _now.getDate() - 1)
+      .toISOString().split('T')[0];
+    const current   = parseInt(localStorage.getItem('tradaria_daily_streak') || '0');
+    const newStreak = lastDaily === yesterday ? current + 1 : 1;
+    localStorage.setItem('tradaria_daily_streak', String(newStreak));
+    localStorage.setItem('tradaria_daily_last', today);
+  }
 
-  if (newStreak >= 3)  tryUnlockDailyBadge('daily_streak_3');
-  if (newStreak >= 7)  tryUnlockDailyBadge('daily_streak_7');
-  if (newStreak >= 30) tryUnlockDailyBadge('daily_streak_30');
+  const streak = parseInt(localStorage.getItem('tradaria_daily_streak') || '0');
+  if (streak >= 3)  tryUnlockDailyBadge('daily_streak_3');
+  if (streak >= 7)  tryUnlockDailyBadge('daily_streak_7');
+  if (streak >= 30) tryUnlockDailyBadge('daily_streak_30');
 
   const weekKey  = `tradaria_daily_week_${new Date().toISOString().slice(0, 7)}`;
   const weekDays = JSON.parse(localStorage.getItem(weekKey) || '[]');
@@ -183,36 +204,37 @@ export default function Daily({ onBack }) {
   if (hour < 9) tryUnlockDailyBadge('early_bird');
   if (hour === 3) { tryUnlockDailyBadge('ghost'); tryUnlockDailyBadge('secret_night'); }
 
-  // Sincronizar streak con servidor
-  const token = localStorage.getItem('tradaria_token');
-  if (token) {
-    try {
-      const xp = parseInt(localStorage.getItem('tradaria_xp') || '0');
-      const badges = JSON.parse(localStorage.getItem('tradaria_badges') || '[]');
-      const response = await fetch(`${SERVER}/daily/complete`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ xp, badges, dailyResult: res }),
-      });
-      const data = await response.json();
-      if (data.dailyStreak) {
-        localStorage.setItem('tradaria_daily_streak', String(data.dailyStreak));
-        localStorage.setItem('tradaria_daily_last', new Date().toISOString().split('T')[0]);
-      }
-      if (data.bpProgress) refreshBattlePass({ force: true });
-    } catch (e) {
-      console.error('Daily sync error:', e);
-    }
+  if (bpProgress) refreshBattlePass({ force: true });
+
+  // Sync badges to server (XP is now handled server-side via /daily/submit)
+  if (tok) {
+    const badges = JSON.parse(localStorage.getItem('tradaria_badges') || '[]');
+    syncProgress(null, badges);
   }
  };
 
   const shareResult = async () => {
     if (!result) return;
-    const streak = localStorage.getItem('tradaria_daily_streak') || '1';
-    const dir = result.direction === 'up' ? '▲' : result.direction === 'down' ? '▼' : '—';
-    const pct = `${result.pctMove > 0 ? '+' : ''}${result.pctMove.toFixed(2)}%`;
-    const text = `⚡ Tradiko Daily Challenge\n${new Date().toISOString().split('T')[0]}\n${result.win ? '✅ WIN' : '❌ WRONG'} — ${dir} ${pct}\n🔥 ${streak} day streak\ntradiko.dev #TradingGame`;
+    const streak     = parseInt(localStorage.getItem('tradaria_daily_streak') || '1');
+    // Build last-5-days tile string from stored results (no spoilers)
+    const tiles = (() => {
+      const today = new Date();
+      return Array.from({ length: 5 }, (_, i) => {
+        const d = new Date(today);
+        d.setDate(d.getDate() - (4 - i));
+        const key = `tradaria_daily_result_${d.toISOString().split('T')[0]}`;
+        const stored = JSON.parse(localStorage.getItem(key) || 'null');
+        return stored ? (stored.win ? '🟩' : '🟥') : '⬜';
+      }).join('');
+    })();
+    const dayOfYear = (() => {
+      const now  = new Date();
+      const start = new Date(now.getFullYear(), 0, 0);
+      return Math.floor((now - start) / 86400000);
+    })();
+    const text = `Tradiko #${dayOfYear} ${result.win ? '✅' : '❌'} · 🔥 ${streak} · ${tiles} · tradiko.dev/daily`;
     const ok = await copyToClipboard(text);
+    if (ok) trackEvent('share', { mode: 'daily' });
     setShareStatus(ok ? 'copied' : 'error');
     setTimeout(() => setShareStatus('idle'), 2000);
     const tok = localStorage.getItem('tradaria_token');
@@ -269,7 +291,15 @@ export default function Daily({ onBack }) {
 
             {phase === 'choose' && (
               <>
-                <div style={{ fontSize: '12px', color: '#5a6a7d', letterSpacing: '0.06em', textTransform: 'uppercase', margin: '12px 0 10px', textAlign: 'center' }}>
+                {(() => {
+                  const streak = parseInt(localStorage.getItem('tradaria_daily_streak') || '0');
+                  return streak > 0 ? (
+                    <div style={{ textAlign: 'center', margin: '10px 0 4px', fontSize: '14px', fontFamily: 'var(--font-body)', fontWeight: 800, color: 'var(--pink)', letterSpacing: '0.04em' }}>
+                      🔥 {streak}
+                    </div>
+                  ) : null;
+                })()}
+                <div style={{ fontSize: '12px', color: '#5a6a7d', letterSpacing: '0.06em', textTransform: 'uppercase', margin: '8px 0 10px', textAlign: 'center' }}>
                   {t.daily.oneShot}
                 </div>
                 <div className="buttons-row" style={{ padding: '0 20px' }}>
@@ -313,6 +343,17 @@ export default function Daily({ onBack }) {
                     {copiedInvite ? t.friends.inviteCopied : t.friends.inviteDaily}
                   </button>
                 )}
+                {!user && (() => {
+                  const streak = parseInt(localStorage.getItem('tradaria_daily_streak') || '1');
+                  return (
+                    <button
+                      onClick={login}
+                      style={{ marginTop: '12px', width: '100%', padding: '12px', background: 'transparent', border: '1px dashed var(--border-green)', borderRadius: '6px', color: 'var(--green)', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.06em', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                    >
+                      🔥 {streak} · {t.daily.saveStreak}
+                    </button>
+                  );
+                })()}
               </div>
             )}
           </>

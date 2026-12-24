@@ -904,6 +904,14 @@ export default function TradingMode({ onBack }) {
   function closeTutorial() {
     localStorage.setItem('tradaria_trading_tutorial_seen', '1');
     setShowTutorial(false);
+    const tok = localStorage.getItem('tradaria_token');
+    if (tok) {
+      fetch(`${SERVER}/user/progress`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
+        body: JSON.stringify({ tradingTutorialSeen: true }),
+      }).catch(() => {});
+    }
   }
 
   // ── Style helpers ─────────────────────────────────────────────────────────
