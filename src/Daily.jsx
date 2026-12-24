@@ -12,7 +12,7 @@ import { useBattlePass } from './BattlePassContext.jsx';
 import EffectOverlay from './EffectOverlay.jsx';
 import { incrementMission, recordModePlayed, incrementWeeklyMission, recordWeeklyModePlayed } from './missions.js';
 import MissionNotification from './MissionNotification.jsx';
-import { Calendar, Clipboard } from 'lucide-react';
+import { Calendar, Clipboard, Flame } from 'lucide-react';
 import { ScreenHeader, TextTabs } from './components/ui';
 
 function ShareButton({ onShare, shareStatus }) {
@@ -294,8 +294,8 @@ export default function Daily({ onBack }) {
                 {(() => {
                   const streak = parseInt(localStorage.getItem('tradaria_daily_streak') || '0');
                   return streak > 0 ? (
-                    <div style={{ textAlign: 'center', margin: '10px 0 4px', fontSize: '14px', fontFamily: 'var(--font-body)', fontWeight: 800, color: 'var(--pink)', letterSpacing: '0.04em' }}>
-                      🔥 {streak}
+                    <div style={{ textAlign: 'center', margin: '10px 0 4px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', fontSize: '14px', fontFamily: 'var(--font-body)', fontWeight: 800, color: 'var(--pink)', letterSpacing: '0.04em' }}>
+                      <Flame size={14} strokeWidth={2.5} aria-hidden style={{ stroke: 'var(--pink)', fill: 'none' }} />{streak}
                     </div>
                   ) : null;
                 })()}
@@ -350,7 +350,7 @@ export default function Daily({ onBack }) {
                       onClick={login}
                       style={{ marginTop: '12px', width: '100%', padding: '12px', background: 'transparent', border: '1px dashed var(--border-green)', borderRadius: '6px', color: 'var(--green)', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.06em', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
                     >
-                      🔥 {streak} · {t.daily.saveStreak}
+                      <Flame size={13} strokeWidth={2.5} aria-hidden style={{ stroke: 'var(--green)', fill: 'none' }} />{streak} · {t.daily.saveStreak}
                     </button>
                   );
                 })()}

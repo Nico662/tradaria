@@ -447,7 +447,7 @@ function ConceptQuiz({ index, learnedDays, onLearn, onBack }) {
               +50 XP
             </div>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginBottom: '20px' }}>
-              <span style={{ fontSize: '16px' }}>🔥</span>
+              <Flame size={16} strokeWidth={2.5} aria-hidden style={{ stroke: 'var(--pink)', fill: 'none' }} />
               <span style={{ fontSize: '14px', color: 'var(--pink)', fontWeight: 700, fontFamily: 'var(--font-body)' }}>
                 {t.wotd.quizStreakLine.replace('{n}', streak)}
               </span>

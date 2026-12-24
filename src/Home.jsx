@@ -2,7 +2,7 @@ import { useLang } from './LangContext';
 import { useState, useEffect, useRef } from 'react';
 import { trackEvent } from './analytics.js';
 import { useBattlePass } from './BattlePassContext.jsx';
-import { ShoppingBag, Users, Settings, Trophy, Briefcase, Zap, User, Camera, Ticket, CandlestickChart, Volume2, VolumeX } from 'lucide-react';
+import { ShoppingBag, Users, Settings, Trophy, Briefcase, Zap, User, Camera, Ticket, CandlestickChart, Volume2, VolumeX, Flame } from 'lucide-react';
 import { isSoundEnabled, setSoundEnabled } from './sounds.js';
 import { ModeIcon, StreakIcon, ProIcon, LevelIcon } from './components/AppIcons';
 import MissionsCard from './MissionsCard.jsx';
@@ -456,7 +456,7 @@ export default function Home({ onSelect }) {
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '3px' }}>
                 <span style={{ fontFamily: 'var(--font-body)', fontWeight: 900, fontSize: '15px', color: dailyPlayedToday ? 'var(--text-secondary)' : 'var(--text-primary)' }}>{t.home.mode4}</span>
-                {dailyStreak > 0 && <span style={{ fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 800, color: 'var(--pink)' }}>🔥 {dailyStreak}</span>}
+                {dailyStreak > 0 && <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 800, color: 'var(--pink)' }}><Flame size={13} strokeWidth={2.5} aria-hidden style={{ stroke: 'var(--pink)', fill: 'none' }} />{dailyStreak}</span>}
                 {dailyPlayedToday && <span style={{ fontFamily: 'var(--font-body)', fontSize: '11px', fontWeight: 700, color: 'var(--green)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>✓</span>}
               </div>
               <div style={{ fontFamily: 'var(--font-body)', fontSize: '12px', color: 'var(--text-muted)', fontWeight: 600 }}>
