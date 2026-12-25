@@ -1784,7 +1784,7 @@ export default function Portfolio({ onBack, onViewProfile, onOpenLeague, onGoPri
       {tab === 'leaderboard' && (
         <div style={{ padding: '16px 20px 40px', position: 'relative', zIndex: 2 }}>
           {!leaderboardLoaded ? (
-            <div style={{ padding: '32px 0', fontSize: 12, color: 'var(--text-muted)', fontFamily: 'var(--font-body)', textAlign: 'center', letterSpacing: '0.08em' }}>...</div>
+            <div style={{ padding: '48px 0', display: 'flex', justifyContent: 'center' }}><div className="league-spinner" /></div>
           ) : leaderboard.length === 0 ? (
             <div style={{ padding: '32px 0', fontSize: 14, color: 'var(--text-muted)', fontFamily: 'var(--font-body)' }}>{t.portfolio.noLeaderboard}</div>
           ) : (
