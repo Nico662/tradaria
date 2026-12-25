@@ -166,7 +166,7 @@ const Chart = forwardRef(function Chart({ asset, externalCandles, onReady }, ref
           })),
         ]);
         i++;
-      }, 120);
+      }, 60);
     },
   }));
 
