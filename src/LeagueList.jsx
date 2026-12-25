@@ -66,6 +66,8 @@ export default function LeagueList({ onOpenLeague, onBack, leaguesState, onRefre
   const [name, setName]             = useState('');
   const [endDate, setEndDate]       = useState('');
   const [joinCode, setJoinCode]     = useState('');
+  const [createSlot, setCreateSlot] = useState(0);
+  const [joinSlot, setJoinSlot]     = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [msg, setMsg]               = useState(null);
   const [joinErr, setJoinErr]       = useState(null);
@@ -79,6 +81,8 @@ export default function LeagueList({ onOpenLeague, onBack, leaguesState, onRefre
     setName('');
     setJoinCode('');
     setEndDate('');
+    setCreateSlot(0);
+    setJoinSlot(0);
   }
 
   async function createLeague() {
@@ -89,7 +93,7 @@ export default function LeagueList({ onOpenLeague, onBack, leaguesState, onRefre
       const r = await fetch(`${SERVER}/leagues/create`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: name.trim(), endDate: endDate || undefined }),
+        body: JSON.stringify({ name: name.trim(), endDate: endDate || undefined, slot: createSlot }),
       });
       const data = await r.json();
       if (!r.ok) { setMsg({ text: data.error || tl.errorCreate, ok: false }); setSubmitting(false); return; }
@@ -109,7 +113,7 @@ export default function LeagueList({ onOpenLeague, onBack, leaguesState, onRefre
       const r = await fetch(`${SERVER}/leagues/join`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: joinCode.trim().toUpperCase() }),
+        body: JSON.stringify({ code: joinCode.trim().toUpperCase(), slot: joinSlot }),
       });
       const data = await r.json();
       if (!r.ok) {
@@ -267,6 +271,17 @@ export default function LeagueList({ onOpenLeague, onBack, leaguesState, onRefre
                 <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)}
                   style={{ display: 'block', width: '100%', maxWidth: '100%', minWidth: 0, padding: '12px', background: 'var(--bg-surface)', border: '0.5px solid var(--border-default)', borderRadius: 'var(--radius-md)', color: 'var(--text-primary)', fontFamily: 'var(--font-body)', fontSize: '12px', boxSizing: 'border-box', outline: 'none', colorScheme: 'dark', WebkitAppearance: 'none', appearance: 'none', textAlign: 'left' }} />
               </div>
+              <div>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '6px' }}>Portfolio</div>
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  {[0, 1].map(s => (
+                    <button key={s} onClick={() => setCreateSlot(s)}
+                      style={{ padding: '6px 16px', background: createSlot === s ? 'rgba(0,229,160,0.1)' : 'var(--bg-surface)', border: `0.5px solid ${createSlot === s ? 'var(--border-green)' : 'var(--border-default)'}`, borderRadius: 'var(--radius-full)', color: createSlot === s ? 'var(--green)' : 'var(--text-muted)', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 800, cursor: 'pointer' }}>
+                      {s === 0 ? 'A' : 'B'}
+                    </button>
+                  ))}
+                </div>
+              </div>
               {msg && <div style={{ fontSize: '12px', color: msg.ok ? 'var(--green)' : 'var(--pink)' }}>{msg.text}</div>}
               <button onClick={createLeague} disabled={submitting}
                 style={{ width: '100%', padding: '13px', background: 'rgba(0,229,160,0.08)', border: '1.5px solid var(--border-green)', borderRadius: 'var(--radius-full)', color: 'var(--green)', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 800, cursor: submitting ? 'default' : 'pointer', opacity: submitting ? 0.6 : 1 }}>
@@ -279,6 +294,17 @@ export default function LeagueList({ onOpenLeague, onBack, leaguesState, onRefre
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '6px' }}>{tl.codeLabel}</div>
                 <input value={joinCode} onChange={e => { setJoinCode(e.target.value.toUpperCase()); setJoinErr(null); }} maxLength={6} placeholder="XXXXXX"
                   style={{ width: '100%', padding: '14px', background: 'var(--bg-surface)', border: `0.5px solid ${joinErr ? 'var(--pink)' : 'var(--border-default)'}`, borderRadius: 'var(--radius-md)', color: 'var(--green)', fontFamily: 'var(--font-body)', fontSize: '22px', fontWeight: 700, letterSpacing: '0.22em', textAlign: 'center', boxSizing: 'border-box', outline: 'none', transition: 'border-color 0.15s' }} />
+              </div>
+              <div>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '6px' }}>Portfolio</div>
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  {[0, 1].map(s => (
+                    <button key={s} onClick={() => setJoinSlot(s)}
+                      style={{ padding: '6px 16px', background: joinSlot === s ? 'rgba(0,229,160,0.1)' : 'var(--bg-surface)', border: `0.5px solid ${joinSlot === s ? 'var(--border-green)' : 'var(--border-default)'}`, borderRadius: 'var(--radius-full)', color: joinSlot === s ? 'var(--green)' : 'var(--text-muted)', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 800, cursor: 'pointer' }}>
+                      {s === 0 ? 'A' : 'B'}
+                    </button>
+                  ))}
+                </div>
               </div>
               {joinErr === 'code_not_found' && <CodeErrorBlock title={tl.codeNotFoundTitle} hint={tl.codeNotFoundHint} />}
               {joinErr === 'rate_limit' && <CodeErrorBlock title={tl.codeTooMany} />}

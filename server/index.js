@@ -385,6 +385,7 @@ const LeagueSchema = new mongoose.Schema({
   members:   [{
     userId:     { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     startValue: { type: Number, default: 50000 },
+    slot:       { type: Number, default: 0, enum: [0, 1] },
     joinedAt:   { type: Date, default: Date.now },
   }],
   startDate: { type: String, required: true },
@@ -3883,16 +3884,17 @@ app.post('/leagues/create', async (req, res) => {
   if (!auth) return res.status(401).json({ error: 'No token' });
   try {
     const decoded = jwt.verify(auth.replace('Bearer ', ''), JWT_SECRET);
-    const { name, endDate } = req.body;
+    const { name, endDate, slot: rawSlot } = req.body;
+    const slot = Number(rawSlot) === 1 ? 1 : 0;
     if (!name || name.trim().length < 2) return res.status(400).json({ error: 'Nombre demasiado corto' });
     let code, tries = 0;
     do { code = generateLeagueCode(); tries++; }
     while (await League.exists({ code }) && tries < 10);
-    const startValue = await getPortfolioValue(decoded.id);
+    const startValue = await getPortfolioValue(decoded.id, slot);
     const today      = new Date().toISOString().split('T')[0];
     const league     = await League.create({
       name: name.trim().slice(0, 30), code, owner: decoded.id,
-      members: [{ userId: decoded.id, startValue, joinedAt: new Date() }],
+      members: [{ userId: decoded.id, startValue, slot, joinedAt: new Date() }],
       startDate: today, endDate: endDate || null,
     });
     res.json({ leagueId: league._id, code });
@@ -3904,13 +3906,14 @@ app.post('/leagues/join', async (req, res) => {
   if (!auth) return res.status(401).json({ error: 'No token' });
   try {
     const decoded = jwt.verify(auth.replace('Bearer ', ''), JWT_SECRET);
-    const { code } = req.body;
+    const { code, slot: rawSlot } = req.body;
+    const slot = Number(rawSlot) === 1 ? 1 : 0;
     const league = await League.findOne({ code: (code || '').toUpperCase() });
     if (!league) return res.status(404).json({ error: 'Liga no encontrada' });
-    if (league.members.some(m => m.userId.toString() === decoded.id))
-      return res.status(400).json({ error: 'Ya eres miembro de esta liga' });
-    const startValue = await getPortfolioValue(decoded.id);
-    league.members.push({ userId: decoded.id, startValue, joinedAt: new Date() });
+    if (league.members.some(m => m.userId.toString() === decoded.id && (m.slot ?? 0) === slot))
+      return res.status(400).json({ error: 'Ya eres miembro de esta liga con este portfolio' });
+    const startValue = await getPortfolioValue(decoded.id, slot);
+    league.members.push({ userId: decoded.id, startValue, slot, joinedAt: new Date() });
     await league.save();
     res.json({ leagueId: league._id, name: league.name });
   } catch (err) { res.status(500).json({ error: 'internal_error' }); }
@@ -3933,20 +3936,22 @@ app.get('/leagues/mine', async (req, res) => {
     const allIds = [...new Set(myLeagues.flatMap(l => l.members.map(m => m.userId.toString())))];
     const portfolios = await Portfolio.find({ userId: { $in: allIds } });
     const pMap = {};
-    portfolios.forEach(p => { pMap[p.userId.toString()] = p; });
+    portfolios.forEach(p => { pMap[`${p.userId}:${p.slot ?? 0}`] = p; });
     res.json(myLeagues.map(l => {
       const ranked = l.members.map(m => {
         const uid = m.userId.toString();
-        const { totalValue, returnPct } = calcMemberReturn(m, pMap[uid], priceMap);
-        return { uid, totalValue, returnPct };
+        const slot = m.slot ?? 0;
+        const { totalValue, returnPct } = calcMemberReturn(m, pMap[`${uid}:${slot}`], priceMap);
+        return { uid, slot, totalValue, returnPct };
       }).sort((a, b) => b.returnPct - a.returnPct);
-      const myIdx = ranked.findIndex(r => r.uid === decoded.id);
-      const me = ranked[myIdx] || { totalValue: 0, returnPct: 0 };
+      const myBestIdx = ranked.findIndex(r => r.uid === decoded.id);
+      const me = myBestIdx >= 0 ? ranked[myBestIdx] : { totalValue: 0, returnPct: 0 };
+      const memberCount = new Set(l.members.map(m => m.userId.toString())).size;
       return {
         _id: l._id, name: l.name, code: l.code, owner: l.owner,
-        memberCount: l.members.length, startDate: l.startDate, endDate: l.endDate,
+        memberCount, startDate: l.startDate, endDate: l.endDate,
         isOwner: l.owner.toString() === decoded.id,
-        myRank: myIdx + 1,
+        myRank: myBestIdx >= 0 ? myBestIdx + 1 : 0,
         myReturnPct: me.returnPct,
         myTotalValue: me.totalValue,
       };
@@ -3977,14 +3982,16 @@ app.get('/leagues/:leagueId/ranking', async (req, res) => {
       Portfolio.find({ userId: { $in: memberIds } }),
       User.find({ _id: { $in: memberIds } }).select('name username avatar customAvatar activeCosmetics battlePassMechanics'),
     ]);
-    const pMap = {}; portfolios.forEach(p => { pMap[p.userId.toString()] = p; });
+    const pMap = {}; portfolios.forEach(p => { pMap[`${p.userId}:${p.slot ?? 0}`] = p; });
     const uMap = {}; users.forEach(u => { uMap[u._id.toString()] = u; });
+    const memberCount = new Set(league.members.map(m => m.userId.toString())).size;
     const ranking = league.members.map(m => {
       const uid  = m.userId.toString();
+      const slot = m.slot ?? 0;
       const u    = uMap[uid];
-      const { totalValue, returnPct } = calcMemberReturn(m, pMap[uid], priceMap);
+      const { totalValue, returnPct } = calcMemberReturn(m, pMap[`${uid}:${slot}`], priceMap);
       return {
-        userId: m.userId, name: u?.name || 'Anonymous', username: u?.username || null,
+        userId: m.userId, slot, name: u?.name || 'Anonymous', username: u?.username || null,
         avatar: u?.avatar || null, customAvatar: u?.customAvatar || null,
         activeCosmetics:  u?.activeCosmetics || {},
         hasVerifiedBadge: u?.battlePassMechanics?.includes('mechanic_verified_badge') || false,
@@ -3994,15 +4001,15 @@ app.get('/leagues/:leagueId/ranking', async (req, res) => {
     }).sort((a, b) => b.returnPct - a.returnPct);
     const top10 = ranking.slice(0, 10);
     let userPosition = null;
-    const userIdx = ranking.findIndex(e => e.isYou);
-    if (userIdx >= 10) {
-      userPosition = { rank: userIdx + 1, ...ranking[userIdx] };
+    const firstYouOutside = ranking.findIndex((e, i) => e.isYou && i >= 10);
+    if (firstYouOutside >= 0) {
+      userPosition = { rank: firstYouOutside + 1, ...ranking[firstYouOutside] };
     }
     res.json({
       _id: league._id, name: league.name, code: league.code,
       owner: league.owner, startDate: league.startDate, endDate: league.endDate,
       isOwner: league.owner.toString() === decoded.id,
-      memberCount: league.members.length, ranking: top10, userPosition,
+      memberCount, ranking: top10, userPosition,
     });
   } catch (err) { res.status(500).json({ error: 'internal_error' }); }
 });

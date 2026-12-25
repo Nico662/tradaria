@@ -109,6 +109,16 @@ export default function League({ leagueId, onBack, onSwitchLeague, onViewProfile
     ? data.ranking[myRank] : null;
   const advantage = nextEntry ? myEntry.returnPct - nextEntry.returnPct : null;
 
+  const uidEntryCount = {};
+  (data.ranking ?? []).forEach(e => {
+    const k = String(e.userId);
+    uidEntryCount[k] = (uidEntryCount[k] || 0) + 1;
+  });
+  if (data.userPosition) {
+    const k = String(data.userPosition.userId);
+    uidEntryCount[k] = (uidEntryCount[k] || 0) + 1;
+  }
+
   return (
     <div style={{ fontFamily: 'var(--font-body)', background: 'var(--bg-base)', minHeight: '100vh', paddingBottom: '32px' }}>
 
@@ -194,7 +204,7 @@ export default function League({ leagueId, onBack, onSwitchLeague, onViewProfile
           const displayName = entry.username ? `@${entry.username}` : entry.name;
           const canViewProfile = !isMe && !!entry.username && !!onViewProfile;
           return (
-            <div key={String(entry.userId)} className={`animate-fade-in-up stagger-${Math.min(i + 1, 7)}`}
+            <div key={`${entry.userId}:${entry.slot ?? 0}`} className={`animate-fade-in-up stagger-${Math.min(i + 1, 7)}`}
               onClick={() => canViewProfile && onViewProfile(entry.username)}
               style={{
                 display: 'flex', alignItems: 'center', gap: '10px',
@@ -210,6 +220,9 @@ export default function League({ leagueId, onBack, onSwitchLeague, onViewProfile
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontFamily: 'var(--font-body)', fontWeight: 800, fontSize: '13px', color: isMe ? 'var(--pink)' : (getUsernameColor(entry.activeCosmetics) || 'var(--text-primary)'), display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap', minWidth: 0 }}>
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0, maxWidth: '100%' }}>{displayName}</span>
+                  {uidEntryCount[String(entry.userId)] > 1 && (
+                    <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 400, flexShrink: 0 }}>{entry.slot === 1 ? 'B' : 'A'}</span>
+                  )}
                   <SpecialBadge specialUser={getSpecialUserByUsername(entry.username)} size={10} />
                   {entry.hasVerifiedBadge && <VerifiedBadge size={10} />}
                   <EquippedBadge id={entry.activeCosmetics?.badge} size={10} />
@@ -242,6 +255,9 @@ export default function League({ leagueId, onBack, onSwitchLeague, onViewProfile
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontFamily: 'var(--font-body)', fontWeight: 800, fontSize: '13px', color: 'var(--pink)', display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap', minWidth: 0 }}>
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{displayName}</span>
+                  {uidEntryCount[String(up.userId)] > 1 && (
+                    <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 400, flexShrink: 0 }}>{up.slot === 1 ? 'B' : 'A'}</span>
+                  )}
                   {up.hasVerifiedBadge && <VerifiedBadge size={10} />}
                   <EquippedBadge id={up.activeCosmetics?.badge} size={10} />
                   <span style={{ fontSize: '11px', color: 'var(--pink)', flexShrink: 0 }}>{t.league.you}</span>
