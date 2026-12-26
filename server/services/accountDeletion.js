@@ -46,6 +46,7 @@ async function deleteAccount(userId, { redis } = {}) {
     ['pricealerts',              'userId'],
     ['positionnotes',            'userId'],
     ['portfolioorders',          'userId'],
+    ['dailyresults',             'userId'],
   ];
 
   for (const [colName, field] of directDeletes) {

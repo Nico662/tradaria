@@ -12,7 +12,7 @@ import { useBattlePass } from './BattlePassContext.jsx';
 import EffectOverlay from './EffectOverlay.jsx';
 import { incrementMission, recordModePlayed, incrementWeeklyMission, recordWeeklyModePlayed } from './missions.js';
 import MissionNotification from './MissionNotification.jsx';
-import { Calendar, Clipboard, Flame } from 'lucide-react';
+import { Clipboard, Flame, User } from 'lucide-react';
 import { ScreenHeader, TextTabs } from './components/ui';
 
 function ShareButton({ onShare, shareStatus }) {
@@ -24,6 +24,128 @@ function ShareButton({ onShare, shareStatus }) {
       style={{ marginTop: '12px', width: '100%', padding: '12px', background: isError ? 'rgba(224,85,85,0.08)' : 'var(--green-dim)', border: `1px solid ${isError ? 'var(--color-down)' : 'var(--border-green)'}`, borderRadius: '6px', color: isError ? 'var(--color-down)' : 'var(--green)', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', cursor: 'pointer' }}>
       {isCopied ? t.common.shareCopied : isError ? t.common.shareError : <><Clipboard size={14} strokeWidth={2} aria-hidden style={{ verticalAlign: 'middle' }} /> {t.common.shareBtn}</>}
     </button>
+  );
+}
+
+function CommunityStats({ stats, t }) {
+  if (!stats) return null;
+  const cardStyle = { marginTop: '12px', background: 'var(--bg-surface)', border: '0.5px solid var(--border-default)', borderRadius: 'var(--radius-lg)', padding: '14px 16px' };
+  const labelStyle = { fontSize: '11px', color: 'var(--text-muted)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '10px' };
+  if (stats.total === 0) {
+    return (
+      <div style={cardStyle}>
+        <div style={{ ...labelStyle, marginBottom: 0, textAlign: 'center' }}>{t.daily.firstPlayer}</div>
+      </div>
+    );
+  }
+  const rows = [
+    { key: 'long',  label: t.game.long,    color: 'var(--green)',      count: stats.long,  wins: stats.longWins },
+    { key: 'short', label: t.game.short,   color: 'var(--color-down)', count: stats.short, wins: stats.shortWins },
+    { key: 'skip',  label: t.game.noTrade, color: 'var(--t3)',         count: stats.skip,  wins: stats.skipWins },
+  ];
+  const showPct = stats.total >= 20;
+  return (
+    <div style={cardStyle}>
+      <div style={labelStyle}>{t.daily.communityTitle}</div>
+      {rows.map(({ key, label, color, count, wins }) => {
+        const pct = stats.total > 0 ? Math.round(count / stats.total * 100) : 0;
+        return (
+          <div key={key} style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '7px' }}>
+            <div style={{ width: '58px', fontSize: '11px', color: 'var(--text-secondary)', fontFamily: 'var(--font-body)', fontWeight: 700 }}>{label}</div>
+            <div style={{ flex: 1, background: 'rgba(255,255,255,0.06)', borderRadius: '2px', height: '5px', overflow: 'hidden' }}>
+              <div style={{ width: `${pct}%`, background: color, height: '100%', borderRadius: '2px', transition: 'width 0.4s ease' }} />
+            </div>
+            <div style={{ width: '64px', textAlign: 'right', fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-body)' }}>
+              {showPct ? `${pct}%` : count} · ✓{wins}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function FriendsSection({ friends, t, onInvite }) {
+  const cardStyle = { marginTop: '12px', background: 'var(--bg-surface)', border: '0.5px solid var(--border-default)', borderRadius: 'var(--radius-lg)', padding: '14px 16px' };
+  const labelStyle = { fontSize: '11px', color: 'var(--text-muted)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '10px' };
+  if (!friends || friends.length === 0) {
+    return (
+      <div style={cardStyle}>
+        <div style={labelStyle}>{t.daily.friendsTitle}</div>
+        <button onClick={onInvite} style={{ width: '100%', padding: '8px', background: 'transparent', border: '1px dashed var(--bd2)', borderRadius: '6px', color: 'var(--text-muted)', fontFamily: 'var(--font-body)', fontSize: '12px', cursor: 'pointer', letterSpacing: '0.06em' }}>
+          {t.daily.inviteFriends}
+        </button>
+      </div>
+    );
+  }
+  const choiceColor = { long: 'var(--green)', short: 'var(--color-down)', skip: 'var(--t3)' };
+  const choiceLabel = { long: t.game.long, short: t.game.short, skip: t.game.noTrade };
+  return (
+    <div style={cardStyle}>
+      <div style={labelStyle}>{t.daily.friendsTitle}</div>
+      {friends.map((f, i) => (
+        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: i < friends.length - 1 ? '8px' : 0 }}>
+          {(f.customAvatar || f.avatar) ? (
+            <img src={f.customAvatar || f.avatar} alt="" style={{ width: 28, height: 28, borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--bd)' }} />
+          ) : (
+            <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--bg-card2)', border: '1px solid var(--bd)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <User size={15} strokeWidth={1.5} aria-hidden />
+            </div>
+          )}
+          <div style={{ flex: 1, fontSize: '12px', color: 'var(--text-secondary)', fontFamily: 'var(--font-body)', fontWeight: 600 }}>@{f.username || '—'}</div>
+          <div style={{ fontSize: '11px', color: choiceColor[f.choice] || 'var(--text-muted)', fontFamily: 'var(--font-body)', fontWeight: 700 }}>{choiceLabel[f.choice] || f.choice}</div>
+          <div style={{ fontSize: '12px', color: f.win ? 'var(--green)' : 'var(--color-down)' }}>{f.win ? '✓' : '✗'}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function MonthCalendar({ data, t }) {
+  const today = new Date();
+  const year  = today.getUTCFullYear();
+  const month = today.getUTCMonth();
+  const monthStr = `${year}-${String(month + 1).padStart(2, '0')}`;
+  const dayMap = new Map((data || []).map(r => [r.date, r.win]));
+  const totalDays = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const firstDow  = new Date(Date.UTC(year, month, 1)).getUTCDay();
+  const offset    = firstDow === 0 ? 6 : firstDow - 1;
+  const todayDay  = today.getUTCDate();
+  const cells = [];
+  for (let i = 0; i < offset; i++) cells.push(null);
+  for (let d = 1; d <= totalDays; d++) {
+    const dateStr  = `${monthStr}-${String(d).padStart(2, '0')}`;
+    const isFuture = d > todayDay;
+    const win      = dayMap.get(dateStr);
+    cells.push({ d, dateStr, isFuture, win, played: dayMap.has(dateStr) });
+  }
+  return (
+    <div style={{ marginTop: '12px', background: 'var(--bg-surface)', border: '0.5px solid var(--border-default)', borderRadius: 'var(--radius-lg)', padding: '14px 16px' }}>
+      <div style={{ fontSize: '11px', color: 'var(--text-muted)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '10px' }}>{t.daily.calendarTitle}</div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '3px' }}>
+        {(t.daily.calendarDays || ['M','T','W','T','F','S','S']).map((d, i) => (
+          <div key={i} style={{ textAlign: 'center', fontSize: '9px', color: 'var(--text-muted)', paddingBottom: '3px' }}>{d}</div>
+        ))}
+        {cells.map((cell, i) => {
+          if (!cell) return <div key={`e${i}`} />;
+          const bg = cell.isFuture  ? 'transparent'
+                   : cell.win === true  ? 'rgba(0,229,160,0.25)'
+                   : cell.win === false ? 'rgba(224,85,85,0.22)'
+                   : 'rgba(255,255,255,0.05)';
+          const dot = cell.isFuture  ? null
+                    : cell.win === true  ? '●'
+                    : cell.win === false ? '●'
+                    : null;
+          const dotColor = cell.win === true ? 'var(--green)' : 'var(--color-down)';
+          return (
+            <div key={cell.dateStr} style={{ aspectRatio: '1', borderRadius: '3px', background: bg, border: '0.5px solid var(--border-default)', opacity: cell.isFuture ? 0.3 : 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }}>
+              <span style={{ fontSize: '9px', color: 'var(--text-muted)', lineHeight: 1 }}>{cell.d}</span>
+              {dot && <span style={{ fontSize: '5px', color: dotColor, lineHeight: 1, marginTop: '1px' }}>{dot}</span>}
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -43,6 +165,9 @@ export default function Daily({ onBack }) {
   const [shareStatus, setShareStatus] = useState('idle');
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [missionToast, setMissionToast] = useState([]);
+  const [communityStats, setCommunityStats] = useState(null);
+  const [friendsData, setFriendsData]       = useState(null);
+  const [calendarData, setCalendarData]     = useState(null);
   const pushMission = data => setMissionToast(q => [...q, data]);
   const chartRef      = useRef(null);
   const fetchedRef    = useRef(false);
@@ -117,6 +242,38 @@ export default function Daily({ onBack }) {
       .catch(() => setPhase('error'));
   }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Fetch stats + calendar when already-played phase activates
+  useEffect(() => {
+    if (phase !== 'already') return;
+    const today = new Date().toISOString().split('T')[0];
+    const tok   = localStorage.getItem('tradaria_token');
+    if (tok) {
+      fetch(`${SERVER}/daily/stats`, { headers: { Authorization: `Bearer ${tok}` } })
+        .then(r => r.ok ? r.json() : null)
+        .then(d => { if (d) { setCommunityStats(d.stats || null); setFriendsData(d.friends || []); } })
+        .catch(() => {});
+      fetch(`${SERVER}/daily/calendar?month=${today.slice(0, 7)}`, { headers: { Authorization: `Bearer ${tok}` } })
+        .then(r => r.ok ? r.json() : null)
+        .then(d => { if (Array.isArray(d)) setCalendarData(d); })
+        .catch(() => {});
+    } else {
+      const cached = JSON.parse(localStorage.getItem(`tradaria_daily_stats_${today}`) || 'null');
+      if (cached) setCommunityStats(cached);
+    }
+  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Fetch calendar after reveal animation finishes (stats already from submit response)
+  useEffect(() => {
+    if (phase !== 'reveal' || revealing) return;
+    const tok = localStorage.getItem('tradaria_token');
+    if (!tok) return;
+    const today = new Date().toISOString().split('T')[0];
+    fetch(`${SERVER}/daily/calendar?month=${today.slice(0, 7)}`, { headers: { Authorization: `Bearer ${tok}` } })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (Array.isArray(d)) setCalendarData(d); })
+      .catch(() => {});
+  }, [phase, revealing]); // eslint-disable-line react-hooks/exhaustive-deps
+
  const makeChoice = async (choice) => {
   if (phase !== 'choose') return;
   setPhase('reveal');
@@ -141,7 +298,14 @@ export default function Daily({ onBack }) {
     return;
   }
 
-  const { future, direction, pctMove, win, xpEarned, dailyStreak: serverStreak, bpProgress } = serverData;
+  const { future, direction, pctMove, win, xpEarned, dailyStreak: serverStreak, bpProgress, stats, friends } = serverData;
+
+  if (stats) {
+    setCommunityStats(stats);
+    const today = new Date().toISOString().split('T')[0];
+    localStorage.setItem(`tradaria_daily_stats_${today}`, JSON.stringify(stats));
+  }
+  if (friends) setFriendsData(friends);
 
   chartRef.current?.revealFuture(future, () => setRevealing(false));
 
@@ -320,10 +484,19 @@ export default function Daily({ onBack }) {
             )}
 
             {phase === 'reveal' && result && !revealing && (
+              <>
               <div style={{ margin: '12px 20px 0', background: result.win ? 'rgba(0,229,160,0.05)' : 'rgba(255,126,179,0.05)', border: `1px solid ${resultColor}`, borderRadius: '8px', padding: '20px', textAlign: 'center' }}>
-                <div style={{ fontFamily: 'var(--font-body)', fontWeight: 800, fontSize: '22px', color: resultColor, marginBottom: '8px' }}>
+                <div style={{ fontFamily: 'var(--font-body)', fontWeight: 800, fontSize: '22px', color: resultColor, marginBottom: '4px' }}>
                   {result.win ? t.daily.correct : t.daily.wrong}
                 </div>
+                {(() => {
+                  const s = parseInt(localStorage.getItem('tradaria_daily_streak') || '0');
+                  return s > 0 ? (
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', fontSize: '13px', color: 'var(--pink)', fontFamily: 'var(--font-body)', fontWeight: 700, marginBottom: '8px' }}>
+                      <Flame size={13} strokeWidth={2.5} aria-hidden style={{ stroke: 'var(--pink)', fill: 'none' }} />{s}
+                    </div>
+                  ) : <div style={{ marginBottom: '8px' }} />;
+                })()}
                 <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
                   {result.direction === 'up' ? t.daily.priceUp : result.direction === 'down' ? t.daily.priceDown : t.daily.priceFlat} · {result.pctMove > 0 ? '+' : ''}{result.pctMove.toFixed(2)}%
                 </div>
@@ -333,11 +506,7 @@ export default function Daily({ onBack }) {
                 <ShareButton onShare={shareResult} shareStatus={shareStatus} />
                 {user?.username && (
                   <button
-                    onClick={() => {
-                      navigator.clipboard.writeText(`https://tradiko.dev?ref=@${user.username}`);
-                      setCopiedInvite(true);
-                      setTimeout(() => setCopiedInvite(false), 2000);
-                    }}
+                    onClick={() => { navigator.clipboard.writeText(`https://tradiko.dev?ref=@${user.username}`); setCopiedInvite(true); setTimeout(() => setCopiedInvite(false), 2000); }}
                     style={{ marginTop: '8px', width: '100%', padding: '10px', background: 'transparent', border: '1px dashed var(--bd2)', borderRadius: '6px', color: copiedInvite ? 'var(--green)' : 'var(--text-muted)', fontFamily: 'var(--font-body)', fontSize: '12px', cursor: 'pointer', letterSpacing: '0.06em', transition: 'all 0.15s' }}
                   >
                     {copiedInvite ? t.friends.inviteCopied : t.friends.inviteDaily}
@@ -346,28 +515,41 @@ export default function Daily({ onBack }) {
                 {!user && (() => {
                   const streak = parseInt(localStorage.getItem('tradaria_daily_streak') || '1');
                   return (
-                    <button
-                      onClick={login}
-                      style={{ marginTop: '12px', width: '100%', padding: '12px', background: 'transparent', border: '1px dashed var(--border-green)', borderRadius: '6px', color: 'var(--green)', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.06em', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
-                    >
+                    <button onClick={login} style={{ marginTop: '12px', width: '100%', padding: '12px', background: 'transparent', border: '1px dashed var(--border-green)', borderRadius: '6px', color: 'var(--green)', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.06em', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
                       <Flame size={13} strokeWidth={2.5} aria-hidden style={{ stroke: 'var(--green)', fill: 'none' }} />{streak} · {t.daily.saveStreak}
                     </button>
                   );
                 })()}
               </div>
+              <div style={{ padding: '0 20px' }}>
+                <CommunityStats stats={communityStats} t={t} />
+                {user && friendsData !== null && (
+                  <FriendsSection friends={friendsData} t={t} onInvite={() => { navigator.clipboard.writeText(`https://tradiko.dev?ref=@${user.username}`); setCopiedInvite(true); setTimeout(() => setCopiedInvite(false), 2000); }} />
+                )}
+                {user && calendarData && <MonthCalendar data={calendarData} t={t} />}
+              </div>
+              </>
             )}
           </>
         )}
 
         {phase === 'already' && result && (
           <>
-          <div style={{ background: result.win ? 'rgba(0,229,160,0.05)' : 'rgba(255,126,179,0.05)', border: `1px solid ${result.win ? 'var(--green)' : 'var(--color-down)'}`, borderRadius: '8px', padding: '28px', textAlign: 'center' }}>
-            <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '12px', letterSpacing: '0.06em', textTransform: 'uppercase' }}>{t.daily.result}</div>
-            <div style={{ fontFamily: 'var(--font-body)', fontWeight: 800, fontSize: '22px', color: result.win ? 'var(--green)' : 'var(--color-down)', marginBottom: '8px' }}>
+          <div style={{ background: result.win ? 'rgba(0,229,160,0.05)' : 'rgba(255,126,179,0.05)', border: `1px solid ${result.win ? 'var(--green)' : 'var(--color-down)'}`, borderRadius: '8px', padding: '24px 28px', textAlign: 'center' }}>
+            <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '8px', letterSpacing: '0.06em', textTransform: 'uppercase' }}>{t.daily.result}</div>
+            <div style={{ fontFamily: 'var(--font-body)', fontWeight: 800, fontSize: '22px', color: result.win ? 'var(--green)' : 'var(--color-down)', marginBottom: '4px' }}>
               {result.win ? t.daily.correct : t.daily.wrong}
             </div>
-            <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '16px' }}>
-              {t.daily.youPlayed} {result.choice.toUpperCase()} · {result.direction === 'up' ? t.daily.priceUp : result.direction === 'down' ? t.daily.priceDown : t.daily.priceFlat}
+            {(() => {
+              const s = parseInt(localStorage.getItem('tradaria_daily_streak') || '0');
+              return s > 0 ? (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', fontSize: '13px', color: 'var(--pink)', fontFamily: 'var(--font-body)', fontWeight: 700, marginBottom: '8px' }}>
+                  <Flame size={13} strokeWidth={2.5} aria-hidden style={{ stroke: 'var(--pink)', fill: 'none' }} />{s}
+                </div>
+              ) : <div style={{ marginBottom: '8px' }} />;
+            })()}
+            <div style={{ fontSize: '12px', color: 'var(--text-secondary)', marginBottom: '12px' }}>
+              {t.daily.youPlayed} {result.choice?.toUpperCase()} · {result.direction === 'up' ? t.daily.priceUp : result.direction === 'down' ? t.daily.priceDown : t.daily.priceFlat}
             </div>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
               {t.daily.next} {timeLeft}
@@ -375,17 +557,23 @@ export default function Daily({ onBack }) {
             <ShareButton onShare={shareResult} shareStatus={shareStatus} />
             {user?.username && (
               <button
-                onClick={() => {
-                  navigator.clipboard.writeText(`https://tradiko.dev?ref=@${user.username}`);
-                  setCopiedInvite(true);
-                  setTimeout(() => setCopiedInvite(false), 2000);
-                }}
+                onClick={() => { navigator.clipboard.writeText(`https://tradiko.dev?ref=@${user.username}`); setCopiedInvite(true); setTimeout(() => setCopiedInvite(false), 2000); }}
                 style={{ marginTop: '8px', width: '100%', padding: '10px', background: 'transparent', border: '1px dashed var(--bd2)', borderRadius: '6px', color: copiedInvite ? 'var(--green)' : 'var(--text-muted)', fontFamily: 'var(--font-body)', fontSize: '12px', cursor: 'pointer', letterSpacing: '0.06em', transition: 'all 0.15s' }}
               >
                 {copiedInvite ? t.friends.inviteCopied : t.friends.inviteDaily}
               </button>
             )}
+            {!user && (
+              <button onClick={login} style={{ marginTop: '12px', width: '100%', padding: '12px', background: 'transparent', border: '1px dashed var(--border-green)', borderRadius: '6px', color: 'var(--green)', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.06em', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                <Flame size={13} strokeWidth={2.5} aria-hidden style={{ stroke: 'var(--green)', fill: 'none' }} />{t.daily.registerForFriends}
+              </button>
+            )}
           </div>
+          <CommunityStats stats={communityStats} t={t} />
+          {user && friendsData !== null && (
+            <FriendsSection friends={friendsData} t={t} onInvite={() => { navigator.clipboard.writeText(`https://tradiko.dev?ref=@${user.username}`); setCopiedInvite(true); setTimeout(() => setCopiedInvite(false), 2000); }} />
+          )}
+          {user && calendarData && <MonthCalendar data={calendarData} t={t} />}
           <div style={{ marginTop: '16px', background: 'var(--bg-surface)', border: '0.5px solid var(--border-default)', borderRadius: 'var(--radius-lg)', padding: '16px', textAlign: 'center' }}>
             <div style={{ fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 800, color: 'var(--text-muted)', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: '8px' }}>{t.daily.comeBack}</div>
             <div style={{ fontFamily: 'var(--font-body)', fontSize: '13px', fontWeight: 700, color: 'var(--text-secondary)', lineHeight: 1.5 }}>{t.daily.comeBackSub}</div>

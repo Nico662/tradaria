@@ -410,6 +410,15 @@ const FriendshipSchema = new mongoose.Schema({
 FriendshipSchema.index({ requester: 1, recipient: 1 }, { unique: true });
 const Friendship = mongoose.model('Friendship', FriendshipSchema);
 
+const DailyResultSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, required: true },
+  date:   { type: String, required: true },
+  choice: { type: String, enum: ['long', 'short', 'skip'], required: true },
+  win:    { type: Boolean, required: true },
+});
+DailyResultSchema.index({ userId: 1, date: 1 }, { unique: true });
+const DailyResult = mongoose.model('DailyResult', DailyResultSchema);
+
 const GameHistorySchema = new mongoose.Schema({
   userId:    { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   mode:      { type: String, enum: ['guess', 'survival', 'daily', 'arena', 'tournament', 'historical', 'portfolio'], required: true },
@@ -1955,6 +1964,37 @@ async function getDailyChallenge() {
   return dailyChallenge;
 }
 
+async function getDailyStats(date) {
+  const agg = await DailyResult.aggregate([
+    { $match: { date } },
+    { $group: { _id: '$choice', total: { $sum: 1 }, wins: { $sum: { $cond: ['$win', 1, 0] } } } },
+  ]);
+  const s = { long: 0, short: 0, skip: 0, longWins: 0, shortWins: 0, skipWins: 0, total: 0 };
+  for (const r of agg) { s[r._id] = r.total; s[`${r._id}Wins`] = r.wins; }
+  s.total = s.long + s.short + s.skip;
+  return s;
+}
+
+async function getFriendsDailyResults(userId, date) {
+  const friendships = await Friendship.find({
+    $or: [{ requester: userId }, { recipient: userId }], status: 'accepted',
+  });
+  if (!friendships.length) return [];
+  const uid = userId.toString();
+  const friendIds = friendships.map(f => f.requester.toString() === uid ? f.recipient : f.requester);
+  const [users, results] = await Promise.all([
+    User.find({ _id: { $in: friendIds } }).select('username avatar customAvatar'),
+    DailyResult.find({ userId: { $in: friendIds }, date }),
+  ]);
+  const rmap = new Map(results.map(r => [r.userId.toString(), r]));
+  return users
+    .filter(u => rmap.has(u._id.toString()))
+    .map(u => {
+      const r = rmap.get(u._id.toString());
+      return { username: u.username, avatar: u.avatar || null, customAvatar: u.customAvatar || null, choice: r.choice, win: r.win };
+    });
+}
+
 app.get('/daily', async (req, res) => {
   try {
     const challenge = await getDailyChallenge();
@@ -2013,8 +2053,8 @@ app.post('/daily/submit', async (req, res) => {
 
     const decoded = verifyToken(req);
     if (!decoded) {
-      // Anonymous play (5.2): return result without saving anything
-      return res.json({ future: challenge.future, direction, pctMove, win, xpEarned, anonymous: true });
+      const stats = await getDailyStats(challenge.date).catch(() => null);
+      return res.json({ future: challenge.future, direction, pctMove, win, xpEarned, anonymous: true, stats });
     }
 
     const startOfToday = new Date();
@@ -2085,6 +2125,18 @@ app.post('/daily/submit', async (req, res) => {
 
     const bpProgress = await processDailyBpProgress(decoded.id, { newStreak: updatedUser.dailyStreak }).catch(() => null);
 
+    // Record in DailyResult — unique index prevents double-write on race
+    await DailyResult.updateOne(
+      { userId: decoded.id, date: todayStr },
+      { $setOnInsert: { choice, win } },
+      { upsert: true }
+    ).catch(() => {});
+
+    const [stats, friends] = await Promise.all([
+      getDailyStats(todayStr),
+      getFriendsDailyResults(decoded.id, todayStr),
+    ]).catch(() => [null, null]);
+
     return res.json({
       future:      challenge.future,
       direction,
@@ -2094,10 +2146,41 @@ app.post('/daily/submit', async (req, res) => {
       dailyStreak: updatedUser.dailyStreak,
       lastPlayed:  updatedUser.lastPlayed,
       bpProgress,
+      stats,
+      friends,
     });
   } catch (err) {
     res.status(500).json({ error: 'internal_error' });
   }
+});
+
+app.get('/daily/stats', async (req, res) => {
+  const decoded = verifyToken(req);
+  if (!decoded) return res.status(401).json({ error: 'No token' });
+  try {
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const played = await DailyResult.findOne({ userId: decoded.id, date: todayStr });
+    if (!played) return res.status(403).json({ error: 'not_played_today' });
+    const [stats, friends] = await Promise.all([
+      getDailyStats(todayStr),
+      getFriendsDailyResults(decoded.id, todayStr),
+    ]);
+    res.json({ stats, friends });
+  } catch (err) { res.status(500).json({ error: 'internal_error' }); }
+});
+
+app.get('/daily/calendar', async (req, res) => {
+  const decoded = verifyToken(req);
+  if (!decoded) return res.status(401).json({ error: 'No token' });
+  const { month } = req.query;
+  if (!month || !/^\d{4}-\d{2}$/.test(month)) return res.status(400).json({ error: 'invalid_month' });
+  try {
+    const results = await DailyResult.find({
+      userId: decoded.id,
+      date: { $gte: `${month}-01`, $lte: `${month}-31` },
+    }).select('date win -_id');
+    res.json(results.map(r => ({ date: r.date, win: r.win })));
+  } catch (err) { res.status(500).json({ error: 'internal_error' }); }
 });
 
 // ── Tournament routes ─────────────────────────────────────────────
