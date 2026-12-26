@@ -26,11 +26,8 @@ if ('serviceWorker' in navigator && !import.meta.env.DEV) {
 
   window.addEventListener('load', async () => {
     try {
-      // Migrar token de Tradaria a Tradiko
-      const oldToken = localStorage.getItem('tradaria_token');
-      if (oldToken && !localStorage.getItem('tradiko_token')) {
-        localStorage.setItem('tradiko_token', oldToken);
-      }
+      // Limpiar clave de migración obsoleta
+      localStorage.removeItem('tradiko_token');
 
       await navigator.serviceWorker.register('/sw.js');
 

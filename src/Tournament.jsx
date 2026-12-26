@@ -118,8 +118,8 @@ export default function Tournament({ onBack, onViewProfile, onGoPricing, academy
   }
 
   async function loadLeaderboard() {
-    const uid = user?._id || user?.id || '';
-    const res  = await fetch(`${SERVER}/tournament/leaderboard${uid ? `?userId=${uid}` : ''}`);
+    const token = localStorage.getItem('tradaria_token');
+    const res  = await fetch(`${SERVER}/tournament/leaderboard`, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
     const data = await res.json();
     setWeekId(data.weekId);
     setLeaderboard(data.scores);
@@ -304,9 +304,8 @@ export default function Tournament({ onBack, onViewProfile, onGoPricing, academy
                   return (
                     <>
                       {top10.map((p, i) => {
-                        const name  = p.userId?.username ? `@${p.userId.username}` : (p.userId?.name || '—');
-                        const pid   = String(p.userId?._id || p.userId);
-                        const isMe  = myId && pid === myId;
+                        const name  = p.isMe !== undefined ? (p.username ? `@${p.username}` : p.name) : (p.userId?.username ? `@${p.userId.username}` : (p.userId?.name || p.name || '—'));
+                        const isMe  = p.isMe !== undefined ? !!p.isMe : (myId && String(p.userId?._id || p.userId) === myId);
                         const rankColor = i === 0 ? 'var(--color-neutral)' : i === 1 ? 'var(--text-secondary)' : i === 2 ? '#cd7f32' : isMe ? 'rgba(0,229,160,0.6)' : 'var(--border-default)';
                         const numColor  = i === 0 ? 'var(--color-neutral)' : i === 1 ? 'var(--text-secondary)' : i === 2 ? '#cd7f32' : 'var(--text-muted)';
                         return (
@@ -333,7 +332,7 @@ export default function Tournament({ onBack, onViewProfile, onGoPricing, academy
                             <div style={{ fontFamily: 'var(--font-body)', fontWeight: 800, fontSize: '16px', color: 'var(--text-muted)', width: '40px', flexShrink: 0, textAlign: 'center' }}>#{myIdx + 1}</div>
                             <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: '4px', minWidth: 0 }}>
                               <span style={{ fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '12px', color: 'var(--green)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1, minWidth: 0 }}>
-                                {myOutside.userId?.username ? `@${myOutside.userId.username}` : (myOutside.userId?.name || '—')}
+                                {myOutside.username ? `@${myOutside.username}` : (myOutside.name || '—')}
                               </span>
                               <span style={{ fontFamily: 'var(--font-body)', fontSize: '12px', color: 'rgba(0,229,160,0.6)', marginLeft: '4px', flexShrink: 0 }}>{t.common.you}</span>
                             </div>
@@ -349,8 +348,7 @@ export default function Tournament({ onBack, onViewProfile, onGoPricing, academy
             <>
               {leaderboard.map((entry, i) => {
                 const displayName = entry.username ? `@${entry.username}` : entry.name;
-                const myId = String(user?._id || user?.id || '');
-                const isMe = myId && String(entry.userId?._id || entry.userId) === myId;
+                const isMe = !!entry.isMe;
                 return (
                   <div key={entry._id} onClick={() => !isMe && entry.username && onViewProfile && onViewProfile(entry.username)} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 12px', background: isMe ? 'rgba(0,229,160,0.07)' : 'var(--bg-surface)', border: `1px solid ${isMe ? 'rgba(0,229,160,0.6)' : 'var(--border-default)'}`, borderLeft: `2px solid ${isMe ? 'rgba(0,229,160,0.6)' : 'var(--border-default)'}`, borderRadius: '8px', marginBottom: '8px', cursor: !isMe && entry.username && onViewProfile ? 'pointer' : 'default', overflow: 'hidden', width: '100%' }}>
                     <div style={{ fontFamily: 'var(--font-body)', fontWeight: 800, fontSize: '16px', color: i === 0 ? 'var(--color-neutral)' : i === 1 ? 'var(--text-secondary)' : i === 2 ? '#cd7f32' : 'var(--text-muted)', width: '40px', flexShrink: 0, textAlign: 'center' }}>

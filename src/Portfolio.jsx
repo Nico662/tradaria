@@ -106,11 +106,10 @@ const LB_MEDALS = [
 ];
 
 function LeaderboardList({ entries, userPosition, user, onViewProfile, t }) {
-  const myId = String(user?._id || user?.id || '');
   return (
     <>
       {entries.map((entry, i) => {
-        const isMe = myId && String(entry.userId) === myId;
+        const isMe = !!entry.isMe;
         return (
           <div key={i}
             onClick={() => !isMe && entry.username && onViewProfile && onViewProfile(entry.username)}
@@ -450,8 +449,8 @@ export default function Portfolio({ onBack, onViewProfile, onOpenLeague, onGoPri
       if (Array.isArray(data)) setPortfolioHistory(data);
     }).catch(() => {});
 
-    const uid = user?._id || user?.id || '';
-    fetch(`${SERVER}/portfolio/leaderboard${uid ? `?userId=${uid}` : ''}`)
+    const lbToken = localStorage.getItem('tradaria_token');
+    fetch(`${SERVER}/portfolio/leaderboard`, lbToken ? { headers: { Authorization: `Bearer ${lbToken}` } } : {})
       .then(r => r.json())
       .then(data => {
         if (data.leaderboard) {

@@ -738,14 +738,18 @@ app.use('/daily',              dailyLimiter);
 app.use('/candles',            candlesLimiter);
 app.use('/portfolio/buy',      tradeLimiter);
 app.use('/portfolio/sell',     tradeLimiter);
-app.use('/auth/google',        authLimiter);
+app.use('/auth/google',         authLimiter);
+app.use('/auth/exchange',       authLimiter);
 app.use('/auth/username/check', authLimiter);
-app.use('/stats/share',        shareLimiter);
-app.use('/auth/sync',          syncLimiter);
+app.use('/stats/share',         shareLimiter);
+app.use('/auth/sync',           syncLimiter);
 app.use('/friends/request',           writeLimiter);
 app.use('/portfolio/duel/challenge',  writeLimiter);
 app.use('/arena/async/create',        writeLimiter);
 app.use('/api/alerts',                writeLimiter);
+app.use('/leagues/join',              writeLimiter);
+app.use('/academy/join',              writeLimiter);
+app.use('/academy/preview',           authLimiter);
 
 // ── Passport ──────────────────────────────────────────────────────
 passport.use(new GoogleStrategy({
@@ -2220,22 +2224,38 @@ app.get('/tournament/leaderboard', async (req, res) => {
     const weekId = getWeekId();
     const scores = await Score.find({ weekId }).sort({ score: -1 }).limit(100)
       .populate('userId', 'username name avatar customAvatar activeCosmetics battlePassMechanics');
-    const allScores = scores.map(s => ({
-      ...s.toObject(),
-      name:             s.userId?.username ? `@${s.userId.username}` : (s.name || s.userId?.name),
-      avatar:           s.userId?.avatar || s.avatar,
-      customAvatar:     s.userId?.customAvatar || null,
-      activeCosmetics:  s.userId?.activeCosmetics || {},
-      hasVerifiedBadge: s.userId?.battlePassMechanics?.includes('mechanic_verified_badge') || false,
-    }));
-    const top10 = allScores.slice(0, 10);
+
+    // Resolve caller identity from token (optional — no auth required for this endpoint)
+    let callerId = null;
+    try {
+      const auth = req.headers.authorization;
+      if (auth) callerId = String(jwt.verify(auth.replace('Bearer ', ''), JWT_SECRET).id);
+    } catch (_) {}
+
+    const allScores = scores.map(s => {
+      const ownerId = String(s.userId?._id || s.userId || '');
+      return {
+        _id:             String(s._id),
+        name:            s.userId?.username ? `@${s.userId.username}` : (s.name || s.userId?.name || '—'),
+        username:        s.userId?.username || s.username || null,
+        avatar:          s.userId?.avatar   || s.avatar   || null,
+        customAvatar:    s.userId?.customAvatar || null,
+        activeCosmetics: s.userId?.activeCosmetics || {},
+        hasVerifiedBadge: s.userId?.battlePassMechanics?.includes('mechanic_verified_badge') || false,
+        score:           s.score,
+        isMe:            callerId ? callerId === ownerId : false,
+        // ownerId kept in-memory only for userPosition lookup — not sent to client
+        _ownerId:        ownerId,
+      };
+    });
+
+    const top10 = allScores.slice(0, 10).map(({ _ownerId, ...pub }) => pub);
     let userPosition = null;
-    const { userId } = req.query;
-    if (userId) {
-      const idx = allScores.findIndex(s => String(s.userId?._id || s.userId) === String(userId));
+    if (callerId) {
+      const idx = allScores.findIndex(s => s._ownerId === callerId);
       if (idx >= 10) {
-        const u = allScores[idx];
-        userPosition = { rank: idx + 1, score: u.score, name: u.name, username: u.username, avatar: u.avatar, customAvatar: u.customAvatar, activeCosmetics: u.activeCosmetics, hasVerifiedBadge: u.hasVerifiedBadge || false };
+        const { _ownerId, ...u } = allScores[idx];
+        userPosition = { rank: idx + 1, score: u.score, name: u.name, username: u.username, avatar: u.avatar, customAvatar: u.customAvatar, activeCosmetics: u.activeCosmetics, hasVerifiedBadge: u.hasVerifiedBadge || false, isMe: true };
       }
     }
     res.json({ weekId, scores: top10, userPosition });
@@ -4402,15 +4422,22 @@ app.get('/portfolio/clear-cache', async (req, res) => {
 });
 
 app.get('/portfolio/leaderboard', async (req, res) => {
-  res.header('Access-Control-Allow-Origin', '*');
   try {
     const portfolios = await Portfolio.find({}).populate('userId', 'name avatar customAvatar username activeCosmetics battlePassMechanics');
     const prices     = await Promise.all(PORTFOLIO_ASSETS.map(a => getPrice(a).catch(() => null)));
     const priceMap   = {};
     prices.filter(Boolean).forEach(p => { priceMap[p.symbol] = p.price; });
 
+    // Resolve caller identity from token (optional — no auth required for this endpoint)
+    let callerId = null;
+    try {
+      const auth = req.headers.authorization;
+      if (auth) callerId = String(jwt.verify(auth.replace('Bearer ', ''), JWT_SECRET).id);
+    } catch (_) {}
+
     const allLeaderboard = portfolios.map(p => {
-      const slotNum = p.slot ?? 0;
+      const slotNum  = p.slot ?? 0;
+      const ownerId  = String(p.userId?._id || '');
       const invested = p.positions.reduce((s, pos) => {
         const price = priceMap[pos.symbol] || pos.avgPrice;
         return s + price * pos.qty;
@@ -4418,35 +4445,35 @@ app.get('/portfolio/leaderboard', async (req, res) => {
       const totalValue = p.cash + invested;
       const returnPct  = ((totalValue - 50000) / 50000) * 100;
       return {
-        userId:           String(p.userId?._id || ''),
-        name:             p.userId?.username || p.userId?.name || 'Anonymous',
-        username:         p.userId?.username || null,
-        avatar:           p.userId?.avatar || null,
-        customAvatar:     p.userId?.customAvatar || null,
-        activeCosmetics:  p.userId?.activeCosmetics || {},
+        // _ownerId kept in-memory only for sort and userPosition lookup
+        _ownerId:        ownerId,
+        name:            p.userId?.username || p.userId?.name || 'Anonymous',
+        username:        p.userId?.username || null,
+        avatar:          p.userId?.avatar   || null,
+        customAvatar:    p.userId?.customAvatar || null,
+        activeCosmetics: p.userId?.activeCosmetics || {},
         hasVerifiedBadge: p.userId?.battlePassMechanics?.includes('mechanic_verified_badge') || false,
         totalValue,
         returnPct,
-        cash:             p.cash,
-        slot:             slotNum,
+        slot:            slotNum,
+        isMe:            callerId ? callerId === ownerId : false,
       };
     })
     .filter(p => p.totalValue !== 50000)
     .sort((a, b) => {
       if (b.returnPct !== a.returnPct) return b.returnPct - a.returnPct;
       if (b.totalValue !== a.totalValue) return b.totalValue - a.totalValue;
-      return a.userId < b.userId ? -1 : 1;
+      return a._ownerId < b._ownerId ? -1 : 1;
     });
 
-    const top10 = allLeaderboard.slice(0, 10);
+    const top10 = allLeaderboard.slice(0, 10).map(({ _ownerId, ...pub }) => pub);
     let userPosition = null;
-    const { userId } = req.query;
-    if (userId) {
+    if (callerId) {
       const allEntries = allLeaderboard.map((e, idx) => ({ ...e, rank: idx + 1 }));
-      const outsideTop10 = allEntries.filter(e => e.userId === String(userId) && e.rank > 10);
+      const outsideTop10 = allEntries.filter(e => e._ownerId === callerId && e.rank > 10);
       if (outsideTop10.length > 0) {
-        const best = outsideTop10.reduce((a, b) => a.rank < b.rank ? a : b);
-        userPosition = { rank: best.rank, returnPct: best.returnPct, totalValue: best.totalValue, name: best.name, username: best.username, avatar: best.avatar, customAvatar: best.customAvatar, activeCosmetics: best.activeCosmetics, hasVerifiedBadge: best.hasVerifiedBadge, slot: best.slot };
+        const { _ownerId, ...best } = outsideTop10.reduce((a, b) => a.rank < b.rank ? a : b);
+        userPosition = { rank: best.rank, returnPct: best.returnPct, totalValue: best.totalValue, name: best.name, username: best.username, avatar: best.avatar, customAvatar: best.customAvatar, activeCosmetics: best.activeCosmetics, hasVerifiedBadge: best.hasVerifiedBadge, slot: best.slot, isMe: true };
       }
     }
     res.json({ leaderboard: top10, userPosition });
