@@ -270,6 +270,10 @@ export const LANGS = {
       calendarTitle: 'This month',
       calendarDays: ['M','T','W','T','F','S','S'],
       registerForFriends: 'Sign in to see friends & save your streak',
+      notifPromptTitle: "Get notified when tomorrow's challenge drops",
+      notifPromptBody: 'One tap to stay on your streak.',
+      notifPromptYes: 'Yes, notify me',
+      notifPromptLater: 'Not now',
     },
     survival: {
       title: 'Survival',
@@ -1192,6 +1196,10 @@ export const LANGS = {
       calendarTitle: 'Este mes',
       calendarDays: ['L','M','X','J','V','S','D'],
       registerForFriends: 'Inicia sesión para ver amigos y guardar tu racha',
+      notifPromptTitle: '¿Te avisamos cuando salga el reto de mañana?',
+      notifPromptBody: 'Un toque para no perder tu racha.',
+      notifPromptYes: 'Sí, avísame',
+      notifPromptLater: 'Ahora no',
     },
     survival: {
       title: 'Survival',
@@ -2052,6 +2060,10 @@ export const LANGS = {
       calendarTitle: 'Diesen Monat',
       calendarDays: ['M','D','M','D','F','S','S'],
       registerForFriends: 'Anmelden um Freunde zu sehen & deine Serie zu speichern',
+      notifPromptTitle: 'Benachrichtigung wenn die tägliche Herausforderung erscheint?',
+      notifPromptBody: 'Ein Tippen, um deine Serie am Laufen zu halten.',
+      notifPromptYes: 'Ja, benachrichtigen',
+      notifPromptLater: 'Jetzt nicht',
     },
     survival: {
       title: 'Survival',

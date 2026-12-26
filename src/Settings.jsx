@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth, isIOSApp } from './AuthContext';
 import { useLang } from './LangContext.jsx';
 import UsernameModal from './UsernameModal.jsx';
@@ -27,6 +27,8 @@ const STRINGS = {
     howToPlay: 'How to play',
     cookiePrivacy: 'Cookies / Privacy', cookiePrivacyHint: 'Change your cookie preferences',
     restore: 'Restore purchases', restoring: 'Restoring...', restoreOk: '{n} purchases restored', restoreNone: 'No purchases to restore', restoreError: 'Restore failed',
+    notifNewChallenge: 'New daily challenge', notifStreakRisk: 'Streak at risk', notifMarketOpen: 'Market open', notifMarketClose: 'Market close', notifFriendChallenge: 'Friend challenge', notifLeaguePosition: 'League position change',
+    iosAddTitle: 'Enable notifications on iPhone', iosAddBody: 'Open this page in Safari, tap the Share button, and choose "Add to Home Screen". Then open the app from your Home Screen to receive notifications.',
   },
   es: {
     title: 'Configuración', back: '← volver',
@@ -46,6 +48,8 @@ const STRINGS = {
     howToPlay: 'Cómo se juega',
     cookiePrivacy: 'Cookies / Privacidad', cookiePrivacyHint: 'Cambia tus preferencias de cookies',
     restore: 'Restaurar compras', restoring: 'Restaurando...', restoreOk: '{n} compras restauradas', restoreNone: 'No hay compras que restaurar', restoreError: 'Error al restaurar',
+    notifNewChallenge: 'Nuevo reto diario', notifStreakRisk: 'Racha en peligro', notifMarketOpen: 'Apertura del mercado', notifMarketClose: 'Cierre del mercado', notifFriendChallenge: 'Reto de un amigo', notifLeaguePosition: 'Cambio de puesto en liga',
+    iosAddTitle: 'Activa las notificaciones en iPhone', iosAddBody: 'Abre esta página en Safari, pulsa el botón de Compartir y elige "Añadir a la pantalla de inicio". Abre la app desde tu pantalla de inicio para recibir avisos.',
   },
   de: {
     title: 'Einstellungen', back: '← zurück',
@@ -65,6 +69,8 @@ const STRINGS = {
     howToPlay: 'So wird gespielt',
     cookiePrivacy: 'Cookies / Datenschutz', cookiePrivacyHint: 'Cookie-Einstellungen ändern',
     restore: 'Käufe wiederherstellen', restoring: 'Wird wiederhergestellt...', restoreOk: '{n} Käufe wiederhergestellt', restoreNone: 'Keine Käufe zum Wiederherstellen', restoreError: 'Wiederherstellung fehlgeschlagen',
+    notifNewChallenge: 'Neue tägliche Herausforderung', notifStreakRisk: 'Serie in Gefahr', notifMarketOpen: 'Marktöffnung', notifMarketClose: 'Marktschluss', notifFriendChallenge: 'Freundes-Herausforderung', notifLeaguePosition: 'Ligaposition geändert',
+    iosAddTitle: 'Benachrichtigungen auf dem iPhone aktivieren', iosAddBody: 'Öffne diese Seite in Safari, tippe auf Teilen und wähle "Zum Home-Bildschirm". Öffne die App dann vom Home-Bildschirm, um Benachrichtigungen zu erhalten.',
   },
 };
 
@@ -119,6 +125,19 @@ export default function Settings({ onBack, onShowTutorial, onNavigate }) {
       return typeof Notification !== 'undefined' && Notification.permission === 'granted';
     }
   );
+  const DEFAULT_NOTIF_PREFS = { newChallenge: true, streakRisk: true, marketOpen: true, marketClose: true, friendChallenge: false, leaguePosition: false };
+  const [notifPrefs, setNotifPrefs] = useState(() => {
+    try {
+      const saved = localStorage.getItem('tradaria_notif_prefs');
+      return saved ? { ...DEFAULT_NOTIF_PREFS, ...JSON.parse(saved) } : { ...DEFAULT_NOTIF_PREFS };
+    } catch { return { ...DEFAULT_NOTIF_PREFS }; }
+  });
+  const isIOSSafariNoApp = typeof navigator !== 'undefined' &&
+    /iP(hone|od|ad)/.test(navigator.userAgent) &&
+    /Safari/.test(navigator.userAgent) &&
+    !/CriOS|FxiOS/.test(navigator.userAgent) &&
+    !window.__isIOSApp &&
+    !window.navigator.standalone;
   const [showUsernameModal, setShowUsernameModal] = useState(false);
   const [cancelConfirm, setCancelConfirm] = useState(false);
   const [cancelLoading, setCancelLoading] = useState(false);
@@ -128,6 +147,16 @@ export default function Settings({ onBack, onShowTutorial, onNavigate }) {
   const [deleting, setDeleting] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const [restoreMsg, setRestoreMsg] = useState(null);
+
+  useEffect(() => {
+    if (!notifEnabled || !user) return;
+    const tok = localStorage.getItem('tradaria_token');
+    if (!tok) return;
+    fetch(`${SERVER}/push/prefs`, { headers: { Authorization: `Bearer ${tok}` } })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => { if (data && Object.keys(data).length > 0) setNotifPrefs(prev => ({ ...DEFAULT_NOTIF_PREFS, ...prev, ...data })); })
+      .catch(() => {});
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function handleCancelSubscription() {
     try {
@@ -228,10 +257,11 @@ export default function Settings({ onBack, onShowTutorial, onNavigate }) {
         applicationServerKey: 'BEWPkbh1HeSsw08H0EsELp5TIPD2gcQ8Yfa1RsSW-9jER3uvoeVUTazcIqjlf4UNFKe7QeqQ8ZlVjGI72pinR0I'
       });
       const token = localStorage.getItem('tradaria_token');
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
       await fetch(`${SERVER}/push/subscribe`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify({ ...sub.toJSON(), lang })
+        body: JSON.stringify({ ...sub.toJSON(), lang, timezone: tz })
       });
     }
   }
@@ -258,6 +288,19 @@ export default function Settings({ onBack, onShowTutorial, onNavigate }) {
       setNotifEnabled(false);
     } catch (err) {
     }
+  }
+
+  async function updatePref(key, value) {
+    const newPrefs = { ...notifPrefs, [key]: value };
+    setNotifPrefs(newPrefs);
+    localStorage.setItem('tradaria_notif_prefs', JSON.stringify(newPrefs));
+    const tok = localStorage.getItem('tradaria_token');
+    if (!tok) return;
+    fetch(`${SERVER}/push/prefs`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
+      body: JSON.stringify({ prefs: newPrefs }),
+    }).catch(() => {});
   }
 
   return (
@@ -301,6 +344,12 @@ export default function Settings({ onBack, onShowTutorial, onNavigate }) {
           <SectionTitle style={{ marginBottom: '10px' }}>{s.notifications}</SectionTitle>
         </div>
         <Card>
+          {isIOSSafariNoApp && !notifEnabled && (
+            <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border-default)' }}>
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '6px' }}>{s.iosAddTitle}</div>
+              <div style={{ fontFamily: 'var(--font-body)', fontSize: '11px', color: 'var(--text-muted)', lineHeight: 1.6 }}>{s.iosAddBody}</div>
+            </div>
+          )}
           <div style={{ padding: '14px 16px' }}>
             {notifEnabled ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -308,9 +357,22 @@ export default function Settings({ onBack, onShowTutorial, onNavigate }) {
                   <Check size={13} strokeWidth={2.5} style={{ stroke: 'var(--green)', flexShrink: 0 }} />
                   {s.notifOn}
                 </div>
+                {[
+                  { key: 'newChallenge',   label: s.notifNewChallenge },
+                  { key: 'streakRisk',     label: s.notifStreakRisk },
+                  { key: 'marketOpen',     label: s.notifMarketOpen },
+                  { key: 'marketClose',    label: s.notifMarketClose },
+                  { key: 'friendChallenge', label: s.notifFriendChallenge },
+                  { key: 'leaguePosition', label: s.notifLeaguePosition },
+                ].map(({ key, label }) => (
+                  <div key={key} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '6px', borderTop: '1px solid var(--border-default)' }}>
+                    <span style={{ fontFamily: 'var(--font-body)', fontSize: '12px', color: 'var(--text-secondary)' }}>{label}</span>
+                    <Toggle on={notifPrefs[key] ?? DEFAULT_NOTIF_PREFS[key]} onChange={() => updatePref(key, !(notifPrefs[key] ?? DEFAULT_NOTIF_PREFS[key]))} />
+                  </div>
+                ))}
                 {!window.__isIOSApp && (
                   <button onClick={disableNotifications} style={{
-                    width: '100%', padding: '11px',
+                    width: '100%', padding: '11px', marginTop: '4px',
                     background: 'transparent', border: '1px solid var(--border-default)',
                     borderRadius: '6px', color: 'var(--text-muted)', fontFamily: 'var(--font-body)',
                     fontSize: '12px', fontWeight: 700, cursor: 'pointer',

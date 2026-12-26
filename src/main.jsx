@@ -26,43 +26,39 @@ if ('serviceWorker' in navigator && !import.meta.env.DEV) {
 
   window.addEventListener('load', async () => {
     try {
-      // Limpiar clave de migración obsoleta
       localStorage.removeItem('tradiko_token');
-
       await navigator.serviceWorker.register('/sw.js');
-
-      // Forzar re-suscripción push para usuarios con suscripciones antiguas
       const reg = await navigator.serviceWorker.ready;
 
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') reg.update();
       });
 
+      // Clean up old-endpoint subs
       const existingSub = await reg.pushManager.getSubscription();
       if (existingSub && existingSub.endpoint.includes('tradara')) {
         await existingSub.unsubscribe();
       }
 
-      const permission = await Notification.requestPermission();
-      if (permission !== 'granted') return;
-
-      const existing = await reg.pushManager.getSubscription();
-      if (existing) return;
-
-      const sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: 'BEWPkbh1HeSsw08H0EsELp5TIPD2gcQ8Yfa1RsSW-9jER3uvoeVUTazcIqjlf4UNFKe7QeqQ8ZlVjGI72pinR0I',
-      });
-
-      const lang = localStorage.getItem('tradaria_lang') || 'en';
-      await fetch(`${SERVER}/push/subscribe`, {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({ ...sub.toJSON(), lang }),
-      });
-
-    } catch (_) {
-    }
+      // Only subscribe if permission already granted — do NOT ask here
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        const existing = await reg.pushManager.getSubscription();
+        if (!existing) {
+          const sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: 'BEWPkbh1HeSsw08H0EsELp5TIPD2gcQ8Yfa1RsSW-9jER3uvoeVUTazcIqjlf4UNFKe7QeqQ8ZlVjGI72pinR0I',
+          });
+          const lang = localStorage.getItem('tradaria_lang') || 'en';
+          const tok  = localStorage.getItem('tradaria_token');
+          const tz   = Intl.DateTimeFormat().resolvedOptions().timeZone;
+          await fetch(`${SERVER}/push/subscribe`, {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/json', ...(tok ? { Authorization: `Bearer ${tok}` } : {}) },
+            body:    JSON.stringify({ ...sub.toJSON(), lang, timezone: tz }),
+          });
+        }
+      }
+    } catch (_) {}
   });
 }
 

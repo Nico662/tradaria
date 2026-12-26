@@ -149,6 +149,28 @@ function MonthCalendar({ data, t }) {
   );
 }
 
+function NotifPromptCard({ t, onYes, onLater }) {
+  return (
+    <div style={{ marginTop: '12px', background: 'rgba(0,229,160,0.06)', border: '1px solid var(--border-green)', borderRadius: 'var(--radius-lg)', padding: '16px', textAlign: 'center' }}>
+      <div style={{ fontSize: '20px', marginBottom: '6px' }}>🔔</div>
+      <div style={{ fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '13px', color: 'var(--text-secondary)', marginBottom: '4px', lineHeight: 1.4 }}>
+        {t.daily.notifPromptTitle}
+      </div>
+      <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '14px', lineHeight: 1.5 }}>
+        {t.daily.notifPromptBody}
+      </div>
+      <div style={{ display: 'flex', gap: '8px' }}>
+        <button onClick={onYes} style={{ flex: 1, padding: '10px', background: 'rgba(0,229,160,0.12)', border: '1px solid var(--border-green)', borderRadius: '6px', color: 'var(--green)', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}>
+          {t.daily.notifPromptYes}
+        </button>
+        <button onClick={onLater} style={{ flex: 1, padding: '10px', background: 'transparent', border: '1px solid var(--border-default)', borderRadius: '6px', color: 'var(--text-muted)', fontFamily: 'var(--font-body)', fontSize: '12px', cursor: 'pointer' }}>
+          {t.daily.notifPromptLater}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function Daily({ onBack }) {
   const { t, lang, setLang } = useLang();
   const { activeCosmetics, user, login, checkLevelUp, syncProgress } = useAuth();
@@ -168,6 +190,7 @@ export default function Daily({ onBack }) {
   const [communityStats, setCommunityStats] = useState(null);
   const [friendsData, setFriendsData]       = useState(null);
   const [calendarData, setCalendarData]     = useState(null);
+  const [showNotifPrompt, setShowNotifPrompt] = useState(false);
   const pushMission = data => setMissionToast(q => [...q, data]);
   const chartRef      = useRef(null);
   const fetchedRef    = useRef(false);
@@ -273,6 +296,38 @@ export default function Daily({ onBack }) {
       .then(d => { if (Array.isArray(d)) setCalendarData(d); })
       .catch(() => {});
   }, [phase, revealing]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Show notification prompt after first daily completion
+  useEffect(() => {
+    if (phase !== 'reveal' || revealing) return;
+    if (!user) return;
+    if (typeof Notification === 'undefined') return;
+    if (Notification.permission !== 'default') return;
+    if (window.__isIOSApp) return;
+    const later = localStorage.getItem('tradaria_notif_ask_later');
+    if (later && Date.now() - parseInt(later) < 14 * 24 * 60 * 60 * 1000) return;
+    setShowNotifPrompt(true);
+  }, [phase, revealing]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function subscribeToNotifs() {
+    setShowNotifPrompt(false);
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') return;
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: 'BEWPkbh1HeSsw08H0EsELp5TIPD2gcQ8Yfa1RsSW-9jER3uvoeVUTazcIqjlf4UNFKe7QeqQ8ZlVjGI72pinR0I',
+      });
+      const tok = localStorage.getItem('tradaria_token');
+      const tz  = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      await fetch(`${SERVER}/push/subscribe`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
+        body: JSON.stringify({ ...sub.toJSON(), lang, timezone: tz }),
+      });
+    } catch {}
+  }
 
  const makeChoice = async (choice) => {
   if (phase !== 'choose') return;
@@ -523,6 +578,13 @@ export default function Daily({ onBack }) {
               </div>
               <div style={{ padding: '0 20px' }}>
                 <CommunityStats stats={communityStats} t={t} />
+                {showNotifPrompt && (
+                  <NotifPromptCard
+                    t={t}
+                    onYes={subscribeToNotifs}
+                    onLater={() => { setShowNotifPrompt(false); localStorage.setItem('tradaria_notif_ask_later', String(Date.now())); }}
+                  />
+                )}
                 {user && friendsData !== null && (
                   <FriendsSection friends={friendsData} t={t} onInvite={() => { navigator.clipboard.writeText(`https://tradiko.dev?ref=@${user.username}`); setCopiedInvite(true); setTimeout(() => setCopiedInvite(false), 2000); }} />
                 )}

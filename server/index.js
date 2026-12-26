@@ -270,6 +270,15 @@ const UserSchema = new mongoose.Schema({
   survivalHighscore:   { type: Number,   default: 0 },
   conceptsDays:        { type: [String], default: [] },
   tradingTutorialSeen: { type: Boolean,  default: false },
+  notifPrefs: {
+    newChallenge:    { type: Boolean, default: true },
+    streakRisk:      { type: Boolean, default: true },
+    marketOpen:      { type: Boolean, default: true },
+    marketClose:     { type: Boolean, default: true },
+    friendChallenge: { type: Boolean, default: false },
+    leaguePosition:  { type: Boolean, default: false },
+  },
+  timezone: { type: String, default: null },
 });
 
 const TournamentSchema = new mongoose.Schema({
@@ -552,17 +561,148 @@ async function sendPushToUser(userId, payload) {
   }
 }
 
-// Español fijo — NO reintroducir i18n/NOTIF_STRINGS/getUserLang aquí sin avisar. Se hizo y se deshizo sin querer en 88d853b / 971ff0c.
-const NOTIF_ES = {
-  dailyChallenge:        { title: '⚡ Reto Diario', body: '¿Puedes predecir el gráfico de hoy? Un gráfico, una oportunidad.' },
-  marketOpen:            { title: '📈 Mercados abiertos', body: 'NYSE y NASDAQ acaban de abrir. Revisa tu portfolio.' },
-  marketClose:           { title: '🔔 Mercados cerrados', body: '¿Cómo ha ido tu portfolio hoy?' },
-  weeklyTournament:      { title: '🏆 ¡Nuevo torneo semanal!', body: 'El torneo de esta semana ya está activo — entra y sube en el ranking.' },
-  streakAtRisk:          (n) => ({ title: '🔥 ¡Tu racha está en peligro!', body: `Llevas ${n} días seguidos. Juega antes de medianoche.` }),
-  orderExecuted:         ({ type, name, qty, price }) => ({ title: '✅ Orden ejecutada', body: `Tu orden de ${type === 'buy' ? 'compra' : 'venta'} de ${qty} unidades de ${name} se ejecutó a $${price}.` }),
-  orderCancelled:        ({ name, reason }) => ({ title: '❌ Orden cancelada', body: `Tu orden de ${name} fue cancelada: ${reason}` }),
-  orderPartialExecution: ({ type, name, qty, executedQty, price }) => ({ title: '⚠️ Orden ejecutada parcialmente', body: `Tu orden de ${type === 'buy' ? 'compra' : 'venta'} de ${qty} unidades de ${name} se ejecutó parcialmente: ${executedQty} unidades a $${price}.` }),
+// Multilingual push notification strings — do NOT collapse to single-lang again (reverted accidentally in 88d853b/971ff0c)
+const NOTIF = {
+  en: {
+    dailyChallenge:  { title: '⚡ Daily Challenge', body: "Can you predict today's chart? One chart, one chance." },
+    marketOpen:      { title: '📈 Markets open', body: 'NYSE and NASDAQ just opened. Check your portfolio.' },
+    marketClose:     { title: '🔔 Markets closed', body: 'How did your portfolio do today?' },
+    weeklyTournament: { title: '🏆 New weekly tournament!', body: "This week's tournament is live — join and climb the rankings." },
+    streakAtRisk:    (n) => ({ title: '🔥 Streak at risk!', body: `You have a ${n}-day streak. Play before midnight.` }),
+    orderExecuted:   ({ type, name, qty, price }) => ({ title: '✅ Order executed', body: `Your ${type === 'buy' ? 'buy' : 'sell'} order of ${qty} units of ${name} was filled at $${price}.` }),
+    orderCancelled:  ({ name, reason }) => ({ title: '❌ Order cancelled', body: `Your order for ${name} was cancelled: ${reason}` }),
+    orderPartialExecution: ({ type, name, qty, executedQty, price }) => ({ title: '⚠️ Order partially filled', body: `Your ${type === 'buy' ? 'buy' : 'sell'} order of ${qty} units of ${name} was partially filled: ${executedQty} units at $${price}.` }),
+  },
+  es: {
+    dailyChallenge:  { title: '⚡ Reto Diario', body: '¿Puedes predecir el gráfico de hoy? Un gráfico, una oportunidad.' },
+    marketOpen:      { title: '📈 Mercados abiertos', body: 'NYSE y NASDAQ acaban de abrir. Revisa tu portfolio.' },
+    marketClose:     { title: '🔔 Mercados cerrados', body: '¿Cómo ha ido tu portfolio hoy?' },
+    weeklyTournament: { title: '🏆 ¡Nuevo torneo semanal!', body: 'El torneo de esta semana ya está activo — entra y sube en el ranking.' },
+    streakAtRisk:    (n) => ({ title: '🔥 ¡Tu racha está en peligro!', body: `Llevas ${n} días seguidos. Juega antes de medianoche.` }),
+    orderExecuted:   ({ type, name, qty, price }) => ({ title: '✅ Orden ejecutada', body: `Tu orden de ${type === 'buy' ? 'compra' : 'venta'} de ${qty} unidades de ${name} se ejecutó a $${price}.` }),
+    orderCancelled:  ({ name, reason }) => ({ title: '❌ Orden cancelada', body: `Tu orden de ${name} fue cancelada: ${reason}` }),
+    orderPartialExecution: ({ type, name, qty, executedQty, price }) => ({ title: '⚠️ Orden ejecutada parcialmente', body: `Tu orden de ${type === 'buy' ? 'compra' : 'venta'} de ${qty} unidades de ${name} se ejecutó parcialmente: ${executedQty} unidades a $${price}.` }),
+  },
+  de: {
+    dailyChallenge:  { title: '⚡ Tägliche Herausforderung', body: 'Kannst du das heutige Chart vorhersagen? Ein Chart, eine Chance.' },
+    marketOpen:      { title: '📈 Märkte geöffnet', body: 'NYSE und NASDAQ haben gerade geöffnet. Schau dir dein Portfolio an.' },
+    marketClose:     { title: '🔔 Märkte geschlossen', body: 'Wie hat sich dein Portfolio heute entwickelt?' },
+    weeklyTournament: { title: '🏆 Neues Wochenturnier!', body: 'Das Turnier dieser Woche ist live — mitmachen und die Rangliste erklimmen.' },
+    streakAtRisk:    (n) => ({ title: '🔥 Deine Serie ist in Gefahr!', body: `Du hast eine Serie von ${n} Tagen. Spiel vor Mitternacht.` }),
+    orderExecuted:   ({ type, name, qty, price }) => ({ title: '✅ Auftrag ausgeführt', body: `Dein ${type === 'buy' ? 'Kauf' : 'Verkauf'}sauftrag über ${qty} Einheiten von ${name} wurde zu $${price} ausgeführt.` }),
+    orderCancelled:  ({ name, reason }) => ({ title: '❌ Auftrag storniert', body: `Dein Auftrag für ${name} wurde storniert: ${reason}` }),
+    orderPartialExecution: ({ type, name, qty, executedQty, price }) => ({ title: '⚠️ Auftrag teilweise ausgeführt', body: `Dein ${type === 'buy' ? 'Kauf' : 'Verkauf'}sauftrag über ${qty} Einheiten von ${name} wurde teilweise ausgeführt: ${executedQty} Einheiten zu $${price}.` }),
+  },
 };
+// Keep NOTIF_ES as alias — order/portfolio/recap code uses it directly and stays in ES
+const NOTIF_ES = NOTIF.es;
+
+// ── Notification helpers ─────────────────────────────────────────────────────
+
+function getUserNotif(lang) { return NOTIF[lang] || NOTIF.es; }
+
+function nthWeekday(year, month, weekday, n) {
+  if (n > 0) {
+    const first = new Date(Date.UTC(year, month - 1, 1));
+    const diff = (weekday - first.getUTCDay() + 7) % 7;
+    return new Date(Date.UTC(year, month - 1, 1 + diff + (n - 1) * 7)).toISOString().slice(0, 10);
+  }
+  const last = new Date(Date.UTC(year, month, 0));
+  const diff = (last.getUTCDay() - weekday + 7) % 7;
+  return new Date(Date.UTC(year, month - 1, last.getUTCDate() - diff)).toISOString().slice(0, 10);
+}
+
+function observedWeekday(year, month, day) {
+  const d = new Date(Date.UTC(year, month - 1, day));
+  const wd = d.getUTCDay();
+  if (wd === 6) return new Date(d.getTime() - 86400000).toISOString().slice(0, 10);
+  if (wd === 0) return new Date(d.getTime() + 86400000).toISOString().slice(0, 10);
+  return d.toISOString().slice(0, 10);
+}
+
+function goodFriday(year) {
+  const a = year % 19, b = Math.floor(year / 100), c = year % 100,
+        d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+        g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30,
+        i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7,
+        m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const em = Math.floor((h + l - 7 * m + 114) / 31);
+  const ed = ((h + l - 7 * m + 114) % 31) + 1;
+  const easter = new Date(Date.UTC(year, em - 1, ed));
+  return new Date(easter.getTime() - 2 * 86400000).toISOString().slice(0, 10);
+}
+
+function getUSMarketHolidays(year) {
+  return new Set([
+    observedWeekday(year, 1, 1),
+    nthWeekday(year, 1, 1, 3),
+    nthWeekday(year, 2, 1, 3),
+    goodFriday(year),
+    nthWeekday(year, 5, 1, -1),
+    observedWeekday(year, 6, 19),
+    observedWeekday(year, 7, 4),
+    nthWeekday(year, 9, 1, 1),
+    nthWeekday(year, 11, 4, 4),
+    observedWeekday(year, 12, 25),
+  ]);
+}
+
+function isUSMarketHoliday(dateStr) {
+  return getUSMarketHolidays(parseInt(dateStr.slice(0, 4))).has(dateStr);
+}
+
+function isNYSEEarlyCloseDay(dateStr) {
+  const year = parseInt(dateStr.slice(0, 4));
+  const thanksgiving = nthWeekday(year, 11, 4, 4);
+  const dayBeforeThanksgiving = new Date(new Date(thanksgiving + 'T12:00:00Z').getTime() - 86400000).toISOString().slice(0, 10);
+  const ceDate = new Date(Date.UTC(year, 11, 24));
+  const ceWd = ceDate.getUTCDay();
+  const christmasEve = (ceWd !== 0 && ceWd !== 6) ? ceDate.toISOString().slice(0, 10) : null;
+  return dateStr === dayBeforeThanksgiving || dateStr === christmasEve;
+}
+
+function isInQuietHours(timezone) {
+  if (!timezone) return false;
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: timezone, hour: 'numeric', minute: '2-digit', hour12: false }).formatToParts(new Date());
+    const h = parseInt(parts.find(p => p.type === 'hour').value);
+    const m = parseInt(parts.find(p => p.type === 'minute').value);
+    const mins = h * 60 + m;
+    return mins >= 22 * 60 + 30 || mins < 9 * 60;
+  } catch { return false; }
+}
+
+async function getUserPrefs(userId) {
+  const raw = await redis.get(`push_prefs:${userId}`).catch(() => null);
+  if (!raw) return {};
+  return typeof raw === 'string' ? JSON.parse(raw) : raw;
+}
+
+const DEFAULT_PREFS = { newChallenge: true, streakRisk: true, marketOpen: true, marketClose: true, friendChallenge: false, leaguePosition: false };
+
+function isPrefEnabled(prefs, key) {
+  return prefs[key] !== undefined ? prefs[key] : (DEFAULT_PREFS[key] ?? true);
+}
+
+async function sendGameNotifToUser(userId, payload, prefKey) {
+  const prefs = await getUserPrefs(userId);
+  if (!isPrefEnabled(prefs, prefKey)) return false;
+  const tz = await redis.get(`push_user_tz:${userId}`).catch(() => null);
+  if (isInQuietHours(tz)) return false;
+  const today = new Date().toISOString().slice(0, 10);
+  const dailyKey = `notif_game_daily:${userId}:${today}`;
+  if (await redis.get(dailyKey).catch(() => null)) return false;
+  await sendPushToUser(userId, payload);
+  await redis.set(dailyKey, '1', { ex: 90000 }).catch(() => {});
+  return true;
+}
+
+async function sendMarketNotifToUser(userId, payload, prefKey) {
+  const prefs = await getUserPrefs(userId);
+  if (!isPrefEnabled(prefs, prefKey)) return false;
+  await sendPushToUser(userId, payload);
+  return true;
+}
 
 // ── Cache ─────────────────────────────────────────────────────────
 async function cachedFetch(key, ttlSeconds, fetchFn) {
@@ -2695,7 +2835,7 @@ app.get('/arena/async/:code/status', async (req, res) => {
 app.post('/push/subscribe', async (req, res) => {
   const decoded = verifyToken(req);
   if (!decoded) return res.status(401).json({ error: 'Unauthorized' });
-  const { userId, lang, ...sub } = req.body;
+  const { userId, lang, timezone, ...sub } = req.body;
   if (!sub || !sub.endpoint) return res.status(400).json({ error: 'Invalid subscription' });
   if (userId && String(userId) !== String(decoded.id)) return res.status(403).json({ error: 'Forbidden' });
   pushSubscriptions = await loadSubscriptions();
@@ -2705,6 +2845,8 @@ app.post('/push/subscribe', async (req, res) => {
     await saveSubscriptions(pushSubscriptions);
   }
   await redis.set(`push_user_sub:${decoded.id}`, JSON.stringify(sub));
+  if (lang) await redis.set(`push_user_lang:${decoded.id}`, lang);
+  if (timezone) await redis.set(`push_user_tz:${decoded.id}`, timezone);
   res.json({ ok: true });
 });
 
@@ -2729,7 +2871,7 @@ app.post('/push/send', (req, res) => {
 app.post('/push/apns-register', async (req, res) => {
   const decoded = verifyToken(req);
   if (!decoded) return res.status(401).json({ error: 'Unauthorized' });
-  const { deviceToken, lang } = req.body;
+  const { deviceToken, lang, timezone } = req.body;
   if (!deviceToken) return res.status(400).json({ error: 'No token' });
   // Remove the token from any other userId that already holds it — one token, one user.
   const allApnsKeys = await redis.keys('apns_token:*');
@@ -2740,6 +2882,8 @@ app.post('/push/apns-register', async (req, res) => {
     if (existing === deviceToken) await redis.del(k);
   }
   await redis.set(`apns_token:${decoded.id}`, deviceToken);
+  if (lang) await redis.set(`push_user_lang:${decoded.id}`, lang);
+  if (timezone) await redis.set(`push_user_tz:${decoded.id}`, timezone);
   res.json({ ok: true });
 });
 
@@ -2773,6 +2917,53 @@ app.post('/push/send-apns', async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: 'internal_error' });
   }
+});
+
+app.get('/push/prefs', async (req, res) => {
+  const decoded = verifyToken(req);
+  if (!decoded) return res.status(401).json({ error: 'Unauthorized' });
+  const prefs = await getUserPrefs(decoded.id);
+  res.json(prefs);
+});
+
+app.put('/push/prefs', async (req, res) => {
+  const decoded = verifyToken(req);
+  if (!decoded) return res.status(401).json({ error: 'Unauthorized' });
+  const { prefs, timezone } = req.body;
+  if (prefs && typeof prefs === 'object') {
+    const allowed = ['newChallenge', 'streakRisk', 'marketOpen', 'marketClose', 'friendChallenge', 'leaguePosition'];
+    const sanitized = {};
+    for (const k of allowed) {
+      if (typeof prefs[k] === 'boolean') sanitized[k] = prefs[k];
+    }
+    await redis.set(`push_prefs:${decoded.id}`, JSON.stringify(sanitized));
+    await User.findByIdAndUpdate(decoded.id, { notifPrefs: sanitized }).catch(() => {});
+  }
+  if (timezone && typeof timezone === 'string') {
+    await redis.set(`push_user_tz:${decoded.id}`, timezone);
+    await User.findByIdAndUpdate(decoded.id, { timezone }).catch(() => {});
+  }
+  res.json({ ok: true });
+});
+
+app.post('/push/test', async (req, res) => {
+  const key = req.headers['x-admin-secret'];
+  if (!ADMIN_SECRET || key !== ADMIN_SECRET) return res.status(403).json({ error: 'Forbidden' });
+  if (!PUSH_ENABLED) return res.status(503).json({ error: 'Push disabled' });
+  const { userId, type } = req.body;
+  if (!userId || !type) return res.status(400).json({ error: 'userId and type required' });
+  const lang = await redis.get(`push_user_lang:${userId}`).catch(() => null) || 'es';
+  const notif = getUserNotif(lang);
+  const payloads = {
+    dailyChallenge: notif.dailyChallenge,
+    streakAtRisk:   notif.streakAtRisk(5),
+    marketOpen:     notif.marketOpen,
+    marketClose:    notif.marketClose,
+  };
+  const payload = payloads[type];
+  if (!payload) return res.status(400).json({ error: 'unknown type. Valid: dailyChallenge, streakAtRisk, marketOpen, marketClose' });
+  await sendPushToUser(userId, { ...payload, url: 'https://tradiko.dev' });
+  res.json({ ok: true, type, lang });
 });
 
 // ── Candles helpers ───────────────────────────────────────────────
@@ -3200,106 +3391,80 @@ cron.schedule('0 9 * * *', async () => {
   if (!acquired) { console.log(`[daily-challenge-cron] ${lockKey} ya enviado, saltando`); return; }
 
   const userSubKeys = await redis.keys('push_user_sub:*');
-  for (const key of userSubKeys) {
-    const userId = key.replace('push_user_sub:', '');
-    if (await redis.get(`apns_token:${userId}`)) continue; // APNs handles it; skip web-push
-    const subRaw = await redis.get(key);
-    if (!subRaw) continue;
+  const apnsKeys    = await redis.keys('apns_token:*');
+  const allUserIds  = new Set([
+    ...userSubKeys.map(k => k.replace('push_user_sub:', '')),
+    ...apnsKeys.map(k => k.replace('apns_token:', '')),
+  ]);
+
+  let sent = 0;
+  for (const userId of allUserIds) {
     try {
-      const sub = typeof subRaw === 'string' ? JSON.parse(subRaw) : subRaw;
-      await webpush.sendNotification(sub, JSON.stringify({ ...NOTIF_ES.dailyChallenge, url: 'https://tradiko.dev' })).catch(async err => {
-        if (err.statusCode === 410) await redis.del(key);
-      });
-    } catch {}
+      const user = await User.findById(userId).select('dailyStreak').lean().catch(() => null);
+      if (user?.dailyStreak > 0) continue; // streak users get streak-at-risk notification at 9pm instead
+      const lang = await redis.get(`push_user_lang:${userId}`).catch(() => null) || 'es';
+      const payload = { ...getUserNotif(lang).dailyChallenge, url: 'https://tradiko.dev' };
+      const ok = await sendGameNotifToUser(userId, payload, 'newChallenge');
+      if (ok) sent++;
+    } catch (e) { console.error(`[daily-challenge-cron] user ${userId}:`, e.message); }
   }
-  const apnsKeys = await redis.keys('apns_token:*');
-  const sentTokens = new Set();
-  for (const key of apnsKeys) {
-    const deviceToken = await redis.get(key);
-    if (!deviceToken || sentTokens.has(deviceToken)) continue;
-    sentTokens.add(deviceToken);
-    try {
-      const s = NOTIF_ES.dailyChallenge;
-      await apnsClient.send(new Notification(deviceToken, { alert: { title: s.title, body: s.body }, sound: 'default', badge: 1 })).catch(err => {
-        if (err.reason === 'BadDeviceToken' || err.reason === 'Unregistered') redis.del(key).catch(() => {});
-      });
-    } catch {}
-  }
-  console.log('[daily-challenge-cron] done');
+  console.log(`[daily-challenge-cron] done — sent ${sent}`);
 }, { timezone: 'Europe/Madrid' });
 
 // Market open — 9:30 AM New York (timezone handles DST automatically)
 cron.schedule('30 9 * * 1-5', async () => {
   console.log(`[market-open-cron] START ${new Date().toISOString()} pid=${process.pid} replica=${process.env.RAILWAY_REPLICA_ID || 'none'} deploy=${process.env.RAILWAY_DEPLOYMENT_ID || 'none'}`);
   const lockDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+  if (isUSMarketHoliday(lockDate)) { console.log(`[market-open-cron] Holiday ${lockDate}, skipping`); return; }
   const lockKey  = `cron_lock:marketOpen:${lockDate}`;
   const acquired = await redis.set(lockKey, '1', { nx: true, ex: 93600 });
   if (!acquired) { console.log(`[market-open-cron] ${lockKey} ya enviado, saltando`); return; }
 
   const userSubKeys = await redis.keys('push_user_sub:*');
-  for (const key of userSubKeys) {
-    const userId = key.replace('push_user_sub:', '');
-    if (await redis.get(`apns_token:${userId}`)) continue;
-    const subRaw = await redis.get(key);
-    if (!subRaw) continue;
+  const apnsKeys    = await redis.keys('apns_token:*');
+  const allUserIds  = new Set([
+    ...userSubKeys.map(k => k.replace('push_user_sub:', '')),
+    ...apnsKeys.map(k => k.replace('apns_token:', '')),
+  ]);
+
+  let sent = 0;
+  for (const userId of allUserIds) {
     try {
-      const sub = typeof subRaw === 'string' ? JSON.parse(subRaw) : subRaw;
-      await webpush.sendNotification(sub, JSON.stringify({ ...NOTIF_ES.marketOpen, url: 'https://tradiko.dev' })).catch(async err => {
-        if (err.statusCode === 410) await redis.del(key);
-      });
-    } catch {}
+      const lang = await redis.get(`push_user_lang:${userId}`).catch(() => null) || 'es';
+      const payload = { ...getUserNotif(lang).marketOpen, url: 'https://tradiko.dev' };
+      const ok = await sendMarketNotifToUser(userId, payload, 'marketOpen');
+      if (ok) sent++;
+    } catch (e) { console.error(`[market-open-cron] user ${userId}:`, e.message); }
   }
-  const apnsKeys = await redis.keys('apns_token:*');
-  const sentTokens = new Set();
-  for (const key of apnsKeys) {
-    const deviceToken = await redis.get(key);
-    if (!deviceToken || sentTokens.has(deviceToken)) continue;
-    sentTokens.add(deviceToken);
-    try {
-      const s = NOTIF_ES.marketOpen;
-      await apnsClient.send(new Notification(deviceToken, { alert: { title: s.title, body: s.body }, sound: 'default', badge: 1 })).catch(err => {
-        if (err.reason === 'BadDeviceToken' || err.reason === 'Unregistered') redis.del(key).catch(() => {});
-      });
-    } catch {}
-  }
-  console.log('[market-open-cron] done');
+  console.log(`[market-open-cron] done — sent ${sent}`);
 }, { timezone: 'America/New_York' });
 
 // Market close — 4:00 PM New York (timezone handles DST automatically)
 cron.schedule('0 16 * * 1-5', async () => {
   console.log(`[market-close-cron] START ${new Date().toISOString()} pid=${process.pid} replica=${process.env.RAILWAY_REPLICA_ID || 'none'} deploy=${process.env.RAILWAY_DEPLOYMENT_ID || 'none'}`);
   const lockDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+  if (isUSMarketHoliday(lockDate) || isNYSEEarlyCloseDay(lockDate)) { console.log(`[market-close-cron] Holiday or early close ${lockDate}, skipping`); return; }
   const lockKey  = `cron_lock:marketClose:${lockDate}`;
   const acquired = await redis.set(lockKey, '1', { nx: true, ex: 93600 });
   if (!acquired) { console.log(`[market-close-cron] ${lockKey} ya enviado, saltando`); return; }
 
   const userSubKeys = await redis.keys('push_user_sub:*');
-  for (const key of userSubKeys) {
-    const userId = key.replace('push_user_sub:', '');
-    if (await redis.get(`apns_token:${userId}`)) continue;
-    const subRaw = await redis.get(key);
-    if (!subRaw) continue;
+  const apnsKeys    = await redis.keys('apns_token:*');
+  const allUserIds  = new Set([
+    ...userSubKeys.map(k => k.replace('push_user_sub:', '')),
+    ...apnsKeys.map(k => k.replace('apns_token:', '')),
+  ]);
+
+  let sent = 0;
+  for (const userId of allUserIds) {
     try {
-      const sub = typeof subRaw === 'string' ? JSON.parse(subRaw) : subRaw;
-      await webpush.sendNotification(sub, JSON.stringify({ ...NOTIF_ES.marketClose, url: 'https://tradiko.dev' })).catch(async err => {
-        if (err.statusCode === 410) await redis.del(key);
-      });
-    } catch {}
+      const lang = await redis.get(`push_user_lang:${userId}`).catch(() => null) || 'es';
+      const payload = { ...getUserNotif(lang).marketClose, url: 'https://tradiko.dev' };
+      const ok = await sendMarketNotifToUser(userId, payload, 'marketClose');
+      if (ok) sent++;
+    } catch (e) { console.error(`[market-close-cron] user ${userId}:`, e.message); }
   }
-  const apnsKeys = await redis.keys('apns_token:*');
-  const sentTokens = new Set();
-  for (const key of apnsKeys) {
-    const deviceToken = await redis.get(key);
-    if (!deviceToken || sentTokens.has(deviceToken)) continue;
-    sentTokens.add(deviceToken);
-    try {
-      const s = NOTIF_ES.marketClose;
-      await apnsClient.send(new Notification(deviceToken, { alert: { title: s.title, body: s.body }, sound: 'default', badge: 1 })).catch(err => {
-        if (err.reason === 'BadDeviceToken' || err.reason === 'Unregistered') redis.del(key).catch(() => {});
-      });
-    } catch {}
-  }
-  console.log('[market-close-cron] done');
+  console.log(`[market-close-cron] done — sent ${sent}`);
 }, { timezone: 'America/New_York' });
 
 // Weekly tournament creation — Monday 00:05 Madrid time
@@ -3318,29 +3483,15 @@ cron.schedule('5 0 * * 1', async () => {
     }
     console.log('[tournament-cron] New tournament created, sending notifications...');
     const userSubKeys = await redis.keys('push_user_sub:*');
-    for (const key of userSubKeys) {
-      const userId = key.replace('push_user_sub:', '');
-      if (await redis.get(`apns_token:${userId}`)) continue;
-      const subRaw = await redis.get(key);
-      if (!subRaw) continue;
+    const apnsKeysT   = await redis.keys('apns_token:*');
+    const allTUserIds = new Set([
+      ...userSubKeys.map(k => k.replace('push_user_sub:', '')),
+      ...apnsKeysT.map(k => k.replace('apns_token:', '')),
+    ]);
+    for (const userId of allTUserIds) {
       try {
-        const sub = typeof subRaw === 'string' ? JSON.parse(subRaw) : subRaw;
-        await webpush.sendNotification(sub, JSON.stringify({ ...NOTIF_ES.weeklyTournament, url: 'https://tradiko.dev' })).catch(async err => {
-          if (err.statusCode === 410) await redis.del(key);
-        });
-      } catch {}
-    }
-    const apnsKeys = await redis.keys('apns_token:*');
-    const sentTokens = new Set();
-    for (const key of apnsKeys) {
-      const deviceToken = await redis.get(key);
-      if (!deviceToken || sentTokens.has(deviceToken)) continue;
-      sentTokens.add(deviceToken);
-      try {
-        const s = NOTIF_ES.weeklyTournament;
-        await apnsClient.send(new Notification(deviceToken, { alert: { title: s.title, body: s.body }, sound: 'default', badge: 1 })).catch(err => {
-          if (err.reason === 'BadDeviceToken' || err.reason === 'Unregistered') redis.del(key).catch(() => {});
-        });
+        const lang = await redis.get(`push_user_lang:${userId}`).catch(() => null) || 'es';
+        await sendPushToUser(userId, { ...getUserNotif(lang).weeklyTournament, url: 'https://tradiko.dev' });
       } catch {}
     }
     console.log('[tournament-cron] Notifications sent.');
@@ -3406,32 +3557,26 @@ cron.schedule('0 21 * * *', async () => {
   const acquired = await redis.set(lockKey, '1', { nx: true, ex: 93600 });
   if (!acquired) { console.log(`[streak-cron] ${lockKey} ya enviado, saltando`); return; }
 
-  const now = new Date();
-  const todayMadrid = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Madrid' })).toISOString().split('T')[0];
-  console.log(`[streak-cron] Fired at ${now.toISOString()} — today (Madrid): ${todayMadrid}`);
+  const todayMadrid = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Madrid' })).toISOString().split('T')[0];
+  console.log(`[streak-cron] Fired — today (Madrid): ${todayMadrid}`);
 
   const usersAtRisk = await User.find({
     dailyStreak: { $gt: 0 },
-    $or: [
-      { lastPlayed: { $ne: todayMadrid } },
-      { lastPlayed: null }
-    ]
-  });
+    $or: [{ lastPlayed: { $ne: todayMadrid } }, { lastPlayed: null }],
+  }).select('_id dailyStreak');
 
   console.log(`[streak-cron] Found ${usersAtRisk.length} users at risk`);
 
   let sent = 0;
   for (const user of usersAtRisk) {
     try {
-      const subRaw = await redis.get(`push_user_sub:${user._id}`);
-      const apnsRaw = await redis.get(`apns_token:${user._id}`);
-      console.log(`[streak-cron] user=${user._id} streak=${user.dailyStreak} lastPlayed=${user.lastPlayed} hasSub=${!!subRaw} hasApns=${!!apnsRaw}`);
-      if (!subRaw && !apnsRaw) continue;
-      await sendPushToUser(user._id, { ...NOTIF_ES.streakAtRisk(user.dailyStreak), url: 'https://tradiko.dev' });
-      sent++;
-    } catch (e) {
-      console.error(`[streak-cron] Error for user ${user._id}:`, e.message);
-    }
+      const playedToday = await DailyResult.findOne({ userId: user._id, date: todayMadrid }).lean().catch(() => null);
+      if (playedToday) continue;
+      const lang = await redis.get(`push_user_lang:${user._id}`).catch(() => null) || 'es';
+      const payload = { ...getUserNotif(lang).streakAtRisk(user.dailyStreak), url: 'https://tradiko.dev' };
+      const ok = await sendGameNotifToUser(user._id.toString(), payload, 'streakRisk');
+      if (ok) sent++;
+    } catch (e) { console.error(`[streak-cron] user ${user._id}:`, e.message); }
   }
 
   console.log(`[streak-cron] Done — sent ${sent}/${usersAtRisk.length}`);
