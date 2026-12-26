@@ -66,7 +66,7 @@ export function incrementMission(missionId, amount = 1) {
 
 const WEEKLY_MISSION_POOL = [
   { id: 'weekly_arena_5',     title: { en: 'Arena Champion',   es: 'Campeón de Arena',       de: 'Arena Champion'              }, desc: { en: 'Win 5 Arena matches this week',          es: 'Gana 5 partidas de Arena esta semana',      de: '5 Arena-Matches gewinnen'          }, xp: 150, target: 5,  mode: 'arena'     },
-  { id: 'weekly_streak_7',    title: { en: 'Week Warrior',     es: 'Guerrero Semanal',       de: 'Wochenkämpfer'               }, desc: { en: 'Play daily challenge 7 days in a row',   es: 'Juega el diario 7 días seguidos',           de: '7 Tage Daily Challenge spielen'    }, xp: 200, target: 7,  mode: 'daily'     },
+  { id: 'weekly_streak_7',    title: { en: 'Week Warrior',     es: 'Guerrero Semanal',       de: 'Wochenkämpfer'               }, desc: { en: 'Play daily challenge 5 of 7 days',       es: 'Juega el diario 5 de 7 días',               de: '5 von 7 Tagen Daily Challenge spielen' }, xp: 200, target: 5,  mode: 'daily'     },
   { id: 'weekly_correct_50',  title: { en: 'Sharp Eye',        es: 'Ojo Fino',               de: 'Scharfes Auge'               }, desc: { en: 'Get 50 correct answers this week',       es: '50 respuestas correctas esta semana',       de: '50 richtige Antworten'             }, xp: 175, target: 50, mode: 'any'       },
   { id: 'weekly_portfolio',   title: { en: 'Portfolio Pro',    es: 'Pro del Portfolio',      de: 'Portfolio Profi'             }, desc: { en: 'Make 10 trades in Portfolio this week',  es: '10 operaciones en Portfolio esta semana',   de: '10 Portfolio-Trades'               }, xp: 150, target: 10, mode: 'portfolio' },
   { id: 'weekly_survival_20', title: { en: 'Survivor',         es: 'Superviviente',          de: 'Überlebender'                }, desc: { en: 'Reach round 20 in Survival this week',  es: 'Llega a la ronda 20 en Survival',           de: 'Runde 20 in Survival erreichen'    }, xp: 175, target: 1,  mode: 'survival'  },
@@ -113,6 +113,33 @@ export function incrementWeeklyMission(missionId, amount = 1) {
     return { completed: true, xpEarned: mission.xp, mission };
   }
   return { completed: false, xpEarned: 0 };
+}
+
+// One-time migration: awards XP to users who had 5 or 6 days logged when the
+// target was 7 (they never received XP under the old rules). Users with prev≥7
+// already have XP; users with prev<5 earn it normally via incrementWeeklyMission.
+export function runWeekWarriorMigration() {
+  const monday  = getWeekMonday();
+  const weekKey = `tradaria_weekly_mission_${monday}`;
+  const data    = JSON.parse(localStorage.getItem(weekKey) || '{}');
+  const mission = getWeeklyMission();
+  if (mission.id !== 'weekly_streak_7') return null;
+
+  const migFlag = `${mission.id}_v2`;
+  if (data[migFlag]) return null;
+
+  const prev = data[mission.id] || 0;
+  if (prev >= 5 && prev < 7) {
+    data[mission.id] = 5;
+    data[migFlag]    = true;
+    localStorage.setItem(weekKey, JSON.stringify(data));
+    addXP(mission.xp);
+    return { completed: true, xpEarned: mission.xp, mission };
+  }
+
+  data[migFlag] = true;
+  localStorage.setItem(weekKey, JSON.stringify(data));
+  return null;
 }
 
 export function recordModePlayed(mode) {
