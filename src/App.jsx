@@ -53,6 +53,43 @@ import Inventory from './Inventory.jsx';
 import ConceptScreen from './ConceptScreen.jsx';
 
 
+const SCREEN_TO_PATH = {
+  home:            '/',
+  game:            '/play',
+  daily:           '/daily',
+  survival:        '/survival',
+  historical:      '/historical',
+  arena:           '/arena',
+  tournament:      '/tournament',
+  portfolio:       '/portfolio',
+  league:          '/leagues',
+  shop:            '/shop',
+  stats:           '/profile',
+  battle_pass:     '/pass',
+  concept_library: '/library',
+};
+
+function pathToScreen(pathname) {
+  if (pathname.startsWith('/u/'))          return { screen: 'public_profile', extra: null };
+  if (pathname === '/privacy')             return { screen: 'privacy',         extra: null };
+  if (pathname === '/support')             return { screen: 'support',         extra: null };
+  if (pathname === '/play')                return { screen: 'game',            extra: null };
+  if (pathname === '/daily')               return { screen: 'daily',           extra: null };
+  if (pathname === '/survival')            return { screen: 'survival',        extra: null };
+  if (pathname.startsWith('/historical/')) return { screen: 'historical',      extra: pathname.slice(12) };
+  if (pathname === '/historical')          return { screen: 'historical',      extra: null };
+  if (pathname === '/arena')               return { screen: 'arena',           extra: null };
+  if (pathname === '/tournament')          return { screen: 'tournament',      extra: null };
+  if (pathname === '/portfolio')           return { screen: 'portfolio',       extra: null };
+  if (pathname.startsWith('/leagues/'))    return { screen: 'league',          extra: pathname.slice(9) };
+  if (pathname === '/leagues')             return { screen: 'league',          extra: null };
+  if (pathname === '/shop')                return { screen: 'shop',            extra: null };
+  if (pathname === '/profile')             return { screen: 'stats',           extra: null };
+  if (pathname === '/pass')                return { screen: 'battle_pass',     extra: null };
+  if (pathname.startsWith('/library'))     return { screen: 'concept_library', extra: null };
+  return { screen: 'home', extra: null };
+}
+
 const CATEGORIES = [
   { id: 'all',         labelKey: 'all'         },
   { id: 'crypto',      labelKey: 'crypto'      },
@@ -68,18 +105,19 @@ function randomAsset(cat = 'all') {
 }
 
 export default function App() {
-  const [screen,      setScreen]    = useState(() => {
-    const p = window.location.pathname;
-    if (p.startsWith('/u/')) return 'public_profile';
-    if (p === '/privacy') return 'privacy';
-    if (p === '/support') return 'support';
-    return 'home';
-  });
+  const [screen,      setScreen]    = useState(() => pathToScreen(window.location.pathname).screen);
   const [publicProfileUsername, setPublicProfileUsername] = useState(() => {
     const p = window.location.pathname;
     return p.startsWith('/u/') ? p.split('/u/')[1] || null : null;
   });
-  const [leagueId, setLeagueId] = useState(null);
+  const [leagueId, setLeagueId] = useState(() => {
+    const { screen, extra } = pathToScreen(window.location.pathname);
+    return screen === 'league' ? extra : null;
+  });
+  const [historicalEventId, setHistoricalEventId] = useState(() => {
+    const { screen, extra } = pathToScreen(window.location.pathname);
+    return screen === 'historical' ? extra : null;
+  });
   const [leaguesState, setLeaguesState] = useState({ status: 'idle', list: [] });
   const [prevScreen, setPrevScreen] = useState('home');
   const [academyTournamentCtx, setAcademyTournamentCtx] = useState(null); // { academyId, tournamentId }
@@ -212,14 +250,6 @@ export default function App() {
     loadLeagues();
   }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Android back button: detail → list within league screen
-  useEffect(() => {
-    const handlePop = () => {
-      if (screen === 'league' && leagueId) setLeagueId(null);
-    };
-    window.addEventListener('popstate', handlePop);
-    return () => window.removeEventListener('popstate', handlePop);
-  }, [screen, leagueId]);
 
   // When the server provides a new round, update the asset so Chart renders only visible candles.
   useEffect(() => {
@@ -246,14 +276,23 @@ export default function App() {
   useEffect(() => { screenRef.current = screen; }, [screen]);
 
   useEffect(() => {
-    // Don't strip query params if this is an OAuth callback (code= present)
     if (!new URLSearchParams(window.location.search).has('code')) {
-      window.history.replaceState({ screen: screenRef.current }, '', window.location.pathname);
+      const initPath = window.location.pathname;
+      if (initPath !== '/') {
+        // Deep link: insert home so browser back goes to /
+        window.history.replaceState({ screen: 'home' }, '', '/');
+        window.history.pushState({ screen: pathToScreen(initPath).screen }, '', initPath);
+      } else {
+        window.history.replaceState({ screen: 'home' }, '', '/');
+      }
     }
-    const onPopState = (e) => {
-      const s = e.state?.screen || 'home';
+    const onPopState = () => {
+      const { screen: s, extra } = pathToScreen(window.location.pathname);
       setPrevScreen(screenRef.current);
       setScreen(s);
+      if (s === 'league')         setLeagueId(extra || null);
+      if (s === 'historical')     setHistoricalEventId(extra || null);
+      if (s === 'public_profile') setPublicProfileUsername(window.location.pathname.split('/u/')[1] || null);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -272,7 +311,7 @@ export default function App() {
     setScreen(newScreen);
     trackEvent('screen_view', { screen_name: newScreen });
     window.scrollTo(0, 0);
-    window.history.pushState({ screen: newScreen }, '', window.location.pathname);
+    window.history.pushState({ screen: newScreen }, '', SCREEN_TO_PATH[newScreen] || '/');
   };
 
   function handleAcceptChallenge() {
@@ -650,6 +689,7 @@ export default function App() {
     setRoundsPicked(false);
     setGameOver(false);
     setScreen('home');
+    window.history.pushState({ screen: 'home' }, '', '/');
     setAsset(randomAsset('all'));
     setCategory('all');
     setPhase('choose');
@@ -860,32 +900,30 @@ export default function App() {
     return (
       <AppLayout currentScreen={screen} onSelect={handleSelect}>
         <Home onSelect={(mode) => {
-          if (mode === 'arena')      setScreen('arena');
-          else if (mode === 'legal')      setScreen('legal');
-          else if (mode === 'badges')     setScreen('badges');
-          else if (mode === 'stats')      setScreen('stats');
-          else if (mode === 'daily')      setScreen('daily');
-          else if (mode === 'historical') setScreen('historical');
-          else if (mode === 'tournament') { setAcademyTournamentCtx(null); setScreen('tournament'); }
-          else if (mode === 'survival')   setScreen('survival');
-          else if (mode === 'shop')       setScreen('shop');
-          else if (mode === 'portfolio') setScreen('portfolio');
-          else if (mode === 'friends')   setScreen('friends');
-          else if (mode === 'settings')  setScreen('settings');
-          else if (mode === 'inventory') setScreen('inventory');
-          else if (mode === 'battle_pass')        setScreen('battle_pass');
-          else if (mode === 'pricing')          setScreen('pricing');
+          if (mode === 'arena')              handleSelect('arena');
+          else if (mode === 'legal')         setScreen('legal');
+          else if (mode === 'badges')        setScreen('badges');
+          else if (mode === 'stats')         handleSelect('stats');
+          else if (mode === 'daily')         handleSelect('daily');
+          else if (mode === 'historical')    handleSelect('historical');
+          else if (mode === 'tournament')    { setAcademyTournamentCtx(null); handleSelect('tournament'); }
+          else if (mode === 'survival')      handleSelect('survival');
+          else if (mode === 'shop')          handleSelect('shop');
+          else if (mode === 'portfolio')     handleSelect('portfolio');
+          else if (mode === 'friends')       setScreen('friends');
+          else if (mode === 'settings')      setScreen('settings');
+          else if (mode === 'inventory')     setScreen('inventory');
+          else if (mode === 'battle_pass')   handleSelect('battle_pass');
+          else if (mode === 'pricing')       setScreen('pricing');
           else if (mode === 'join_academy')      setScreen('join_academy');
           else if (mode === 'teacher_dashboard') setScreen('teacher_dashboard');
           else if (mode === 'student_dashboard') setScreen('student_dashboard');
-          else if (mode === 'privacy')           setScreen('privacy');
-          else if (mode === 'support')           setScreen('support');
-          else if (mode === 'trading')           setScreen('trading');
-          else if (mode === 'concept_of_day')   setScreen('concept_of_day');
-          else if (mode === 'concept_library')  setScreen('concept_library');
-          else {
-            setScreen('game');
-          }
+          else if (mode === 'privacy')       setScreen('privacy');
+          else if (mode === 'support')       setScreen('support');
+          else if (mode === 'trading')       setScreen('trading');
+          else if (mode === 'concept_of_day')    setScreen('concept_of_day');
+          else if (mode === 'concept_library')   handleSelect('concept_library');
+          else                               handleSelect('game');
         }} />
         <NotificationBanner />
         {challengeOverlay}
@@ -894,14 +932,14 @@ export default function App() {
   }
 
   if (screen === 'concept_of_day')  return <ConceptScreen onBack={() => setScreen('home')} startView="detail" />;
-  if (screen === 'concept_library') return <ConceptScreen onBack={() => setScreen('home')} startView="library" />;
-  if (screen === 'battle_pass') return <BattlePass onBack={() => { window.scrollTo(0,0); setScreen(prevScreen || 'home'); }} onGoPricing={() => setScreen('pricing')} />;
+  if (screen === 'concept_library') return <ConceptScreen onBack={() => window.history.back()} startView="library" />;
+  if (screen === 'battle_pass') return <BattlePass onBack={() => { window.scrollTo(0,0); window.history.back(); }} onGoPricing={() => setScreen('pricing')} />;
   if (screen === 'trading')    return <TradingMode onBack={() => setScreen('home')} />;
 
   if (screen === 'arena') return (
     <>
       <GameThemeBg screen={screen} />
-      <Arena onBack={() => { setScreen('home'); setChallengeRoomCode(null); setAsyncDuelCode(null); }} challengeRoomCode={challengeRoomCode} asyncDuelCode={asyncDuelCode} />
+      <Arena onBack={() => { setChallengeRoomCode(null); setAsyncDuelCode(null); window.history.back(); }} challengeRoomCode={challengeRoomCode} asyncDuelCode={asyncDuelCode} />
       {challengeOverlay}
     </>
   );
@@ -910,30 +948,35 @@ export default function App() {
   if (screen === 'privacy')    return <><Privacy    onSelect={setScreen} />{challengeOverlay}</>;
   if (screen === 'support')    return <><Support    onSelect={setScreen} />{challengeOverlay}</>;
   if (screen === 'badges')     return <><Badges     onBack={() => setScreen('home')} onSelect={handleSelect} />{challengeOverlay}</>;
-  if (screen === 'stats')      return <AppLayout currentScreen={screen} onSelect={handleSelect}><Stats      onBack={() => setScreen('home')} onSelect={handleSelect} />{challengeOverlay}</AppLayout>;
-  if (screen === 'daily')      return <><GameThemeBg screen={screen} /><Daily      onBack={() => setScreen('home')} />{challengeOverlay}</>;
-  if (screen === 'historical') return <><GameThemeBg screen={screen} /><Historical onBack={() => setScreen('home')} />{challengeOverlay}</>;
-  if (screen === 'tournament') return <><GameThemeBg screen={screen} /><Tournament onBack={() => { setAcademyTournamentCtx(null); setScreen(academyTournamentCtx ? 'student_dashboard' : 'home'); }} onViewProfile={(uname) => { setPublicProfileUsername(uname); setScreen('public_profile'); window.history.pushState({}, '', `/u/${uname}`); }} onGoPricing={() => { setPricingFromTournament(true); setScreen('pricing'); }} academyTournamentId={academyTournamentCtx?.tournamentId ?? null} academyId={academyTournamentCtx?.academyId ?? null} />{challengeOverlay}</>;
-  if (screen === 'survival')   return <><GameThemeBg screen={screen} /><Survival   onBack={() => setScreen('home')} />{challengeOverlay}</>;
-  if (screen === 'shop')       return <><Shop       onBack={() => setScreen('home')} />{challengeOverlay}</>;
+  if (screen === 'stats')      return <AppLayout currentScreen={screen} onSelect={handleSelect}><Stats      onBack={() => window.history.back()} onSelect={handleSelect} />{challengeOverlay}</AppLayout>;
+  if (screen === 'daily')      return <><GameThemeBg screen={screen} /><Daily      onBack={() => window.history.back()} />{challengeOverlay}</>;
+  if (screen === 'historical') return <><GameThemeBg screen={screen} /><Historical
+    initialEventId={historicalEventId}
+    onEventSelected={(id) => window.history.replaceState({ screen: 'historical' }, '', '/historical/' + id)}
+    onEventBack={() => window.history.replaceState({ screen: 'historical' }, '', '/historical')}
+    onBack={() => window.history.back()}
+  />{challengeOverlay}</>;
+  if (screen === 'tournament') return <><GameThemeBg screen={screen} /><Tournament onBack={() => { setAcademyTournamentCtx(null); if (academyTournamentCtx) { setScreen('student_dashboard'); } else { window.history.back(); } }} onViewProfile={(uname) => { setPublicProfileUsername(uname); setScreen('public_profile'); window.history.pushState({}, '', `/u/${uname}`); }} onGoPricing={() => { setPricingFromTournament(true); setScreen('pricing'); }} academyTournamentId={academyTournamentCtx?.tournamentId ?? null} academyId={academyTournamentCtx?.academyId ?? null} />{challengeOverlay}</>;
+  if (screen === 'survival')   return <><GameThemeBg screen={screen} /><Survival   onBack={() => window.history.back()} />{challengeOverlay}</>;
+  if (screen === 'shop')       return <><Shop       onBack={() => window.history.back()} />{challengeOverlay}</>;
   if (screen === 'settings')   return <><Settings   onBack={() => setScreen('home')} onShowTutorial={() => setShowTutorial(true)} />{showTutorial && <Tutorial onDone={() => setShowTutorial(false)} />}{challengeOverlay}</>;
   if (screen === 'inventory')  return <AppLayout currentScreen={screen} onSelect={handleSelect}><Inventory onBack={() => setScreen('stats')} /></AppLayout>;
-  if (screen === 'portfolio')  return <AppLayout currentScreen={screen} onSelect={handleSelect}><Portfolio  onBack={() => setScreen('home')} onViewProfile={(uname) => { setPublicProfileUsername(uname); setScreen('public_profile'); window.history.pushState({}, '', `/u/${uname}`); }} onOpenLeague={(id) => { setLeagueId(id); setPrevScreen('portfolio'); setScreen('league'); }} onGoPricing={() => setScreen('pricing')} />{challengeOverlay}</AppLayout>;
+  if (screen === 'portfolio')  return <AppLayout currentScreen={screen} onSelect={handleSelect}><Portfolio  onBack={() => window.history.back()} onViewProfile={(uname) => { setPublicProfileUsername(uname); setScreen('public_profile'); window.history.pushState({}, '', `/u/${uname}`); }} onOpenLeague={(id) => { setLeagueId(id); setScreen('league'); window.history.pushState({ screen: 'league', leagueId: id }, '', '/leagues/' + id); }} onGoPricing={() => setScreen('pricing')} />{challengeOverlay}</AppLayout>;
   if (screen === 'league') return (
     <AppLayout currentScreen={screen} onSelect={handleSelect}>
       {leagueId
         ? <League
             leagueId={leagueId}
-            onBack={() => { setLeagueId(null); window.history.pushState({ screen: 'league' }, '', window.location.pathname); }}
-            onSwitchLeague={(id) => setLeagueId(id)}
+            onBack={() => window.history.back()}
+            onSwitchLeague={(id) => { setLeagueId(id); window.history.replaceState({ screen: 'league', leagueId: id }, '', '/leagues/' + id); }}
             onViewProfile={(uname) => { setPublicProfileUsername(uname); setScreen('public_profile'); window.history.pushState({}, '', `/u/${uname}`); }}
-            onLeagueClosed={() => setLeagueId(null)}
+            onLeagueClosed={() => { setLeagueId(null); window.history.replaceState({ screen: 'league' }, '', '/leagues'); }}
           />
         : <LeagueList
             leaguesState={leaguesState}
             onRefreshLeagues={() => loadLeagues(false)}
-            onOpenLeague={(id) => { setLeagueId(id); window.history.pushState({ screen: 'league', leagueId: id }, '', window.location.pathname); }}
-            onBack={() => setScreen(prevScreen || 'home')}
+            onOpenLeague={(id) => { setLeagueId(id); window.history.pushState({ screen: 'league', leagueId: id }, '', '/leagues/' + id); }}
+            onBack={() => window.history.back()}
           />
       }
       {challengeOverlay}
@@ -963,10 +1006,7 @@ export default function App() {
     <>
       <PublicProfile
         username={publicProfileUsername}
-        onBack={() => {
-          window.history.pushState({}, '', '/');
-          setScreen('home');
-        }}
+        onBack={() => window.history.back()}
         onChallenge={(uname) => {
           challengeSocketRef.current?.emit('friend:challenge', { targetUsername: uname });
           window.history.pushState({}, '', '/');

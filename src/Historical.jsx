@@ -36,7 +36,7 @@ function EventIcon({ event, size = 32 }) {
   );
 }
 
-export default function Historical({ onBack }) {
+export default function Historical({ onBack, initialEventId, onEventSelected, onEventBack }) {
   const { t, lang, setLang } = useLang();
   const { activeCosmetics, user } = useAuth();
   const { refreshBattlePass } = useBattlePass();
@@ -59,6 +59,12 @@ export default function Historical({ onBack }) {
   const sessionTokenRef  = useRef(null);
 
   useEffect(() => () => clearTimeout(effectTimerRef.current), []);
+
+  useEffect(() => {
+    if (!initialEventId) return;
+    const ev = HISTORICAL_EVENTS.find(e => e.id === initialEventId);
+    if (ev) loadEvent(ev);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const tok = localStorage.getItem('tradaria_token');
@@ -93,6 +99,7 @@ export default function Historical({ onBack }) {
       setCandles(data.slice(0, visibleN));
       setFuture(data.slice(visibleN));
       setPhase('choose');
+      onEventSelected?.(ev.id);
     } catch {
       setPhase('select');
     }
@@ -247,7 +254,7 @@ export default function Historical({ onBack }) {
         <ScreenHeader
           title={t.historical.title}
           subtitle={t.historical.mode}
-          onBack={() => { setPhase('select'); setResult(null); setCandles(null); setFuture(null); }}
+          onBack={() => { setPhase('select'); setResult(null); setCandles(null); setFuture(null); onEventBack?.(); }}
         />
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', padding: '0 20px' }}>
@@ -322,7 +329,7 @@ export default function Historical({ onBack }) {
                 style={{ flex: 1, padding: '12px', background: 'rgba(0,229,160,0.08)', border: '1px solid var(--green)', borderRadius: '6px', color: 'var(--green)', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', cursor: 'pointer' }}>
                 {copied ? t.historical.copied : t.historical.share}
               </button>
-              <button onClick={() => { setPhase('select'); setResult(null); setCandles(null); setFuture(null); }}
+              <button onClick={() => { setPhase('select'); setResult(null); setCandles(null); setFuture(null); onEventBack?.(); }}
                 style={{ flex: 1, padding: '12px', background: 'var(--bg-card)', border: '1px solid var(--bd2)', borderRadius: '6px', color: 'var(--t3)', fontFamily: 'var(--font-body)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', cursor: 'pointer' }}>
                 {t.historical.tryAnother}
               </button>
